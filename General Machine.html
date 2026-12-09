@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bangkok massing &amp; zoning feasibility</title>
+<style>
+:root{--bg:#f4f3f0;--p:#fff;--pa:#ffffffe6;--ink:#1c1f24;--mut:#6b7280;--ln:#e5e2dc;--ln2:#f0eee9;--hv:#f3f1ec;--ok:#15803d;--bad:#b91c1c;--ac:#0891b2}
+[data-theme=dark]{--bg:#0a1224;--p:#0f1a31;--pa:#0f1a31ee;--ink:#e6edf7;--mut:#8ea3c0;--ln:#1e2d4a;--ln2:#16233d;--hv:#142243;--ac:#22d3ee}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{grid-column:1/3;display:flex;gap:10px;align-items:center;padding:0 14px;background:var(--p);border-bottom:1px solid var(--ln)}
+header b{font-size:14px}.m{color:var(--mut);font-size:12px}.sp{flex:1}
+button,select,input{font:inherit}
+button{border:1px solid var(--ln);background:var(--p);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{background:var(--hv)}button.on{background:var(--ac);color:#04121c;border-color:var(--ac);font-weight:600}
+aside{background:var(--p);border-right:1px solid var(--ln);overflow:auto;padding:12px 14px}
+aside h3{margin:16px 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.card{border:1px solid var(--ln);border-radius:8px;padding:7px 9px}.card b{display:block;font-size:16px}.card span{font-size:11px;color:var(--mut)}
+.tabs{display:flex;gap:6px;margin:8px 0}.tabs button{flex:1;text-align:left}
+.row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--ln2)}
+.row .t{flex:1}.pill{font-size:10px;font-weight:700;padding:2px 6px;border-radius:9px;color:#fff}
+.pass{background:var(--ok)}.fail{background:var(--bad)}.off{background:#9ca3af}
+.rr{display:grid;grid-template-columns:1fr 64px;gap:4px 8px;align-items:center;padding:4px 0}
+.rr input{width:64px;padding:3px 5px;border:1px solid var(--ln);border-radius:5px}
+.st{font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;margin-left:5px}
+.V{background:#dcfce7;color:#166534}.A{background:#fef3c7;color:#92400e}
+.src{grid-column:1/3;font-size:11px;color:var(--mut);margin-top:-2px}
+main{display:grid;grid-template-columns:var(--pl,38%) 6px 1fr;min-width:0;min-height:0}
+#planw,#v3{position:relative;min-width:0;min-height:0;overflow:hidden}
+#plan{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+#hint{position:absolute;left:10px;bottom:10px;right:10px;background:var(--pa);border:1px solid var(--ln);border-radius:8px;padding:6px 9px;font-size:12px}
+#tg{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:2}
+#v3 canvas{display:block}
+.err{color:var(--bad);font-weight:600}
+.gc2{border:1px solid var(--ln);border-radius:10px;padding:9px 11px;margin-bottom:8px}.gc2 button,.adv button{font-size:12px}#badge.w{background:#b45309}
+header{height:auto;flex-wrap:wrap;padding:10px 16px;gap:8px 14px}#btools{flex-basis:100%;order:3;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center}.logo{width:38px;height:38px;border-radius:10px;background:var(--ac);color:#04121c;display:grid;place-items:center;font-size:20px;font-weight:700}
+.acc{color:var(--ac)}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+#nav{background:var(--hv);border:1px solid var(--ln);border-radius:12px;padding:4px}#nav button{border:0;background:transparent;padding:6px 12px}#nav button.on{background:var(--ac);color:#04121c}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0}
+#bTest.ok{border-color:var(--ok);color:var(--ok)}#bTest.bad{border-color:var(--bad);color:var(--bad)}
+#asR{border-right:0;border-left:1px solid var(--ln)}aside{min-width:0}aside h3{color:var(--ac)}
+.warn{border:1px solid #b4530966;background:#f59e0b14;border-radius:10px;padding:9px 11px;font-size:12px;margin-bottom:6px}.warn b{color:#f59e0b}
+.sl{grid-column:1/3;width:100%}.glass{position:absolute;z-index:2;background:var(--pa);border:1px solid var(--ln);border-radius:12px;padding:8px 10px;backdrop-filter:blur(6px)}
+#sumw{top:10px;left:10px;max-width:calc(100% - 270px)}#sumw .gt{font-size:10px;letter-spacing:.08em;color:var(--ac);font-weight:700;margin-bottom:4px}
+#sumw .cards{grid-template-columns:repeat(3,auto);gap:4px 14px}#sumw .card{border:0;padding:0}#sumw .card b{font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace}
+#tl{position:absolute;left:10px;right:10px;bottom:8px;z-index:2;display:flex;gap:6px;flex-wrap:wrap;align-items:center}#tl button{border-radius:20px;border-color:var(--ac);color:var(--ac)}#tl button.on{color:#04121c}
+.rh{display:flex;justify-content:space-between;align-items:center}.rh h3{margin:0}
+#badge{font-size:11px;font-weight:700;padding:3px 12px;border-radius:14px;color:#fff;background:var(--bad)}#badge.p{background:var(--ok)}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.cc{display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:9px 10px;border-radius:12px;background:var(--p)}
+.cc.on{background:var(--hv);color:var(--ink);border-color:var(--ac)}.ccn{display:flex;justify-content:space-between;width:100%;font-weight:700}.ccn i{font-style:normal;font-weight:700}.ccn i.good{color:var(--ok)}.ccn i.bad{color:var(--bad)}
+#desc{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:6px 0}#desc p{margin:4px 0 0}
+#pv{border-bottom:1px solid var(--ln);gap:2px;margin:12px 0 6px}#pv button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;flex:none;padding:6px 10px;color:var(--mut)}#pv button.on{color:var(--ac);border-color:var(--ac)}
+.ckc{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:10px 0}.ckc.f{border-color:#b91c1c88}.ckh{display:flex;align-items:center;gap:8px}.ckh b{flex:1}
+.ico{font-weight:700}.ckc .pill.pass+*{}.ra{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--hv);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:12px}.ra small{color:var(--mut);font-size:10px;letter-spacing:.06em}
+.ckc details summary{cursor:pointer;color:var(--ac);font-size:12px}.ckc .ckb{padding-top:4px}
+button,select,input{color:var(--ink)}select,input[type=number],input[type=search]{background:var(--p);border:1px solid var(--ln);border-radius:6px;padding:4px 6px}
+.sec{flex:1;min-height:0}.sec[hidden]{display:none!important}#sB{display:grid;grid-template-columns:var(--aw,330px) 6px 1fr 6px var(--rw2,410px)}
+#sB.noasd{grid-template-columns:1fr 6px var(--rw2,410px)}#sB.noasd #asL,#sB.noasd #sp1{display:none}
+.spl{background:var(--ln);cursor:col-resize;touch-action:none}.spl:hover{background:var(--ac)}
+main.l-plan,main.l-3d{grid-template-columns:1fr}main.l-plan #v3,main.l-plan #sp2,main.l-3d #planw,main.l-3d #sp2{display:none}
+.ov{position:absolute;top:10px;left:10px;z-index:2}#nav{display:flex;gap:4px}
+.doc{overflow:auto;padding:22px}.wrap{max-width:920px;margin:0 auto}.wrap h2{margin:0 0 6px;font-size:22px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:900px){.g2{grid-template-columns:1fr}}
+.gc{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:12px 16px;margin:10px 0}.gc h3{margin:0 0 4px;font-size:15px}.gc p{margin:6px 0}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px}.now{background:var(--hv);border-radius:8px;padding:6px 9px}
+.ck{border-bottom:1px solid var(--ln2)}.ck summary{display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;list-style:none}.ck summary::-webkit-details-marker{display:none}.ck summary:after{content:'▸';color:var(--mut)}.ck[open] summary:after{content:'▾'}.ckb{padding:2px 0 8px;font-size:12px}.ckb p{margin:4px 0}
+.stk{display:flex;flex-direction:column;height:230px;border-radius:8px;overflow:hidden;margin:6px 0}.sb{display:flex;flex-direction:column;justify-content:center;padding:2px 8px;color:#111;font-size:11px;min-height:30px;border-bottom:1px solid #0001}
+#leg{position:absolute;left:10px;bottom:50px;z-index:2;background:var(--pa);border:1px solid var(--ln);border-radius:8px;padding:6px 9px;font-size:11px}#leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.D{background:#dbeafe;color:#1e40af}.flash{outline:3px solid var(--ac);outline-offset:2px;border-radius:6px}
+#gq{width:100%;margin:8px 0;padding:8px 10px}#sig{position:fixed;left:12px;bottom:10px;font-size:11px;background:var(--pa);border:1px solid var(--ln);border-radius:20px;padding:3px 10px;pointer-events:none}
+.adv{border:1px solid var(--ln);border-left:3px solid var(--ac);border-radius:6px;padding:7px 9px;margin:6px 0}.adv button{margin:5px 6px 0 0;font-size:12px}
+</style></head><body>
+<header><div class=brand><div class=logo>▦</div><div><b style="font-size:17px">BKK-3D</b> <span class="acc mono" style="font-size:12px">// Bangkok Feasibility Engine</span><div id=src class=m>Loading…</div></div></div><span class=sp></span>
+<button id=bTh>Light</button><nav id=nav><button data-s=sA>1. Assignment &amp; Choices</button><button data-s=sB class=on>2. 3D Build &amp; Studio</button><button data-s=sG>3. Rule Book</button></nav>
+<div id=btools style="display:flex;gap:6px;align-items:center"><select id=shape><option value=irregular>Illustrative plot: irregular</option><option value=trapezoid>Illustrative plot: trapezoid</option><option value=L>Illustrative plot: L-shaped</option></select><button id=bMap title="Open this plot's exact location on a real map in a new window">📍 Live location ↗</button><button id=bDraw>✎ Draw plot</button><button id=bReset>Reset plot</button><button id=bLive title="Fetch fresh OpenStreetMap data">⟳ Live OSM</button><button id=bLoad>Import</button><input type=file id=fLoad accept=".json,application/json" hidden><button id=bSave>Export site.json</button><span class=seg id=typeSeg><button data-v=condo class=on>Condo</button><button data-v=office>Office</button></span><button id=bTest title="Run the test suite">✓ Tests</button><button id=bPan title="Show or hide the left panel">Panel</button><button id=bFs>Full screen</button></div></header>
+<section id=sB class=sec><aside id=asL>
+<div class=gc2 id=loc><h3 style="margin:0 0 4px">Location &amp; zone</h3><div id=locTxt class=m></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><button onclick="openMap('osm')">Open on map ↗</button><button onclick="openMap('sat')">Satellite ↗</button></div>
+<div style="display:flex;gap:6px"><input id=goto placeholder="lat, lng in Bangkok" style="flex:1"><button id=bGo>Go</button></div><div id=locMsg class=m></div>
+<label class=m style="display:block;margin-top:6px"><input type=checkbox id=zc> I checked that this plot is in zone พ.5 on the BMA City Planning site (cpd.bangkok.go.th)</label></div>
+<div class=warn><b>ILLUSTRATIVE TEST PLOT.</b> The plot, the zone (พ.5) and the road width are placeholders until you draw your surveyed plot on the map and confirm the zone. Orange ASSUMPTION badges mark every unconfirmed value.</div>
+<select id=type hidden><option value=condo>Condominium</option><option value=office>Office</option></select>
+<div id=rules></div>
+<h3>Rules on or off</h3><div id=tog style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px"></div>
+<h3>Side walls</h3><select id=wall><option value=open>With openings</option><option value=solid>Solid blank wall</option></select>
+<h3>4. Design controls</h3><div id=ctl></div><p class=m id=note></p></aside><div id=sp1 class=spl></div>
+<main><div id=planw><canvas id=plan></canvas><button id=xP class=ov>⤢ Enlarge</button><div id=hint></div></div><div id=sp2 class=spl></div><div id=v3><div id=sumw class=glass><div class=gt>SITE FEASIBILITY SUMMARY</div><div id=sum class=cards></div></div><div id=tg></div><div id=leg></div><div id=tl></div></div></main><div id=sp3 class=spl></div><aside id=asR><div class=rh><h3>Architectural massing options</h3><span id=badge>—</span></div><div id=tabs></div><div id=desc></div><div class=tabs id=pv></div><div id=chk></div></aside></section>
+<section id=sA class="sec doc" hidden><div class=wrap>
+<h2>Assignment and my choices</h2>
+<p class=m>Founding Team Engineer, Generalist · General Machines / Silicon Bricks. The brief: for one Bangkok zone, take a plot, a road and a building type, and show the rules, the allowed 3D space and at least two concept designs with pass/fail checklists, live, on the real site.</p>
+<p><button data-go=sB>Open the live studio →</button> <button data-go=sG>Read the rule book →</button></p>
+<div class=g2>
+<div class=gc><h3>1. A real site, honestly labelled</h3><p>OpenStreetMap buildings, roads and parks around BTS Phrom Phong, from a saved <code>site.json</code> or live from Overpass. Many OSM buildings carry no height, so those are drawn at 15 m and counted as "estimated" in the header. Nothing is hand-placed.</p></div>
+<div class=gc><h3>2. Any plot shape</h3><p>Draw the plot on the map, drag corners, add or delete them, and click edges to mark road frontage (corner plots work). Bowties, tiny and oversized plots are rejected with a message.</p></div>
+<div class=gc><h3>3. Rules you can see and edit</h3><p>Every rule shows a VERIFIED or ASSUMPTION badge and its source. Only two values are verified: zone พ.5 at FAR 10:1 and the 10 m road rule for tall buildings. Everything else is marked as an assumption and is editable. Each change is logged with its effect on allowed volume.</p></div>
+<div class=gc><h3>4. Designs and "what now"</h3><p>Concept A (podium and tower), B (podium and rear slab) and C (full-envelope stress test, expected to fail). Each has an 8-row checklist and an area breakdown. When something fails, the What now panel says which rule, why, and offers one-click fixes.</p></div>
+<div class=gc><h3>5. How the space is computed</h3><p>A 1 m grid over the plot. For each cell: inside the plot, clear of every edge by the setback for its height band, and under the sky plane and height cap. Designs are built only from allowed cells, so they cannot leave the envelope.</p></div>
+<div class=gc><h3>6. Known limits</h3><p>The envelope is stepped at 1 m, not smooth. The plot's zone is assumed. Road width comes from the OSM tarmac, not the legal right of way. GFA exemptions are not modelled. Only one zone is covered.</p></div>
+</div></div></section>
+<section id=sG class="sec doc" hidden><div class=wrap>
+<h2>Rule book</h2>
+<p class=m>Written for someone who has never seen a zoning rule. Read the plain-English line first. Each card shows the live number from the studio and a button that jumps to the control.</p>
+<input id=gq type=search placeholder="Search a rule or a term, for example FAR, setback, parking">
+<div id=gb></div></div></section>
+<div id=sig>Made by Hemanth</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const THM={light:{sky:'#dde5ec',gd:'#e9e7e2',b:'#fbfaf7',r:'#bdb9b2',g:'#a9d18e',pf:'#f6c9d3',pb:'#eceae5',pg:'#bfdcae',pr:'#ffffff',pbl:'#d6d2ca',ink:'#1c1f24',edge:'#475569'},dark:{sky:'#0b1220',gd:'#18233a',b:'#3b475c',r:'#2b364b',g:'#2f5d3a',pf:'#5b2a3a',pb:'#111a2b',pg:'#24432d',pr:'#334057',pbl:'#2a3548',ink:'#e5e7eb',edge:'#94a3b8'}};
+let theme=(()=>{try{return localStorage.getItem('th')}catch(e){}})()||'dark';const TH=()=>THM[theme];
+/* ---------- site data: OSM only, never hand-placed ---------- */
+const C={lat:13.7306,lng:100.5698,R:300}; // Phrom Phong BTS, 300 m radius. Change here to move the site.
+const mLat=110574;let mLng=111320*Math.cos(C.lat*Math.PI/180);
+const toL=(la,lo)=>[(lo-C.lng)*mLng,(la-C.lat)*mLat];
+const WD={motorway:26,trunk:26,primary:24,secondary:18,tertiary:14,residential:9,unclassified:9,living_street:6,service:6};
+let SITE={b:[],r:[],g:[]};
+const OQ=()=>{const a=`(around:${C.R},${C.lat},${C.lng})`;return `[out:json][timeout:30];(way["building"]${a};way["highway"~"^(${Object.keys(WD).join('|')})$"]${a};way["leisure"="park"]${a};);out geom tags;`};
+const OURL='https://overpass-api.de/api/interpreter?data=';
+function ingest(j,src){
+  if(j.b){SITE=j;if(!SITE.src)SITE.src=src;if(j.c){C.lat=j.c.lat;C.lng=j.c.lng;mLng=111320*Math.cos(C.lat*Math.PI/180)}return}
+  SITE={b:[],r:[],g:[],src,at:new Date().toISOString().slice(0,10),c:{lat:C.lat,lng:C.lng}};
+  const add=(p,t)=>{if(p.length<2)return;
+    if(t.highway){if(WD[t.highway])SITE.r.push({p,w:parseFloat(t.width)||(+t.lanes*3.2)||WD[t.highway],n:t.name||'',c:t.highway})}
+    else if(t.leisure)SITE.g.push({p});
+    else if(t.building){const lv=+t['building:levels'],h=parseFloat(t.height)||(lv?lv*3.3:0);SITE.b.push({p,h:h||15,est:!h})}};
+  for(const e of j.elements||[])if(e.geometry)add(e.geometry.map(g=>toL(g.lat,g.lon)),e.tags||{});
+  for(const f of j.features||[]){const g=f.geometry;if(!g)continue;
+    const ring=g.type=='Polygon'?g.coordinates[0]:g.type=='LineString'?g.coordinates:null;if(!ring)continue;
+    add(ring.map(c=>toL(c[1],c[0])),f.properties.tags||f.properties)}
+  if(!SITE.b.length&&!SITE.r.length)throw new Error('file has no buildings or roads')}
+async function loadSite(live){
+  if(!live)try{const r=await fetch('site.json');if(r.ok){ingest(await r.json(),'site.json');return}}catch(e){}
+  const EP=['overpass-api.de/api/interpreter','overpass.kumi.systems/api/interpreter','overpass.private.coffee/api/interpreter','maps.mail.ru/osm/tools/overpass/api/interpreter'];let last='';
+  for(const u of EP){try{let t;
+    const r=await Promise.race([fetch('https://'+u+'?data='+encodeURIComponent(OQ())),new Promise((_,no)=>t=setTimeout(()=>no(new Error('timed out after 25 s')),25000))]);clearTimeout(t);
+    if(!r.ok)throw new Error('HTTP '+r.status);ingest(await r.json(),'OpenStreetMap via '+u.split('/')[0]);return}catch(e){last+=u.split('/')[0]+': '+e.message+'. '}}
+  throw new Error(last)}
+/* ---------- state ---------- */
+const TYPES={condo:{f:3.1,e:.78,u:58,pod:4,ul:'units @58 m²'},office:{f:3.9,e:.82,u:250,pod:5,ul:'suites @250 m²'}};
+const S={poly:[],fr:new Set(),rw:12,type:'condo',far:10,bonus:2,osr:3,cap:150,sky:2,lowF:3,lowS:3,tallF:6,tallS:6,park:120,wall:'open',autoF:1,autoS:1,shape:'irregular',sun:14,pv:'chk',zone:false,fl:0,pod:0,plate:30,cov:100,base:2,f2f:0,msg:'',on:{set:1,sky:1,cap:1,road:1,bonus:0},tab:'A',draw:false,draft:[]};
+const TY=()=>{const t=TYPES[S.type];return{...t,f:S.f2f?Math.max(2.8,S.f2f):t.f}};
+const farE=()=>S.far+(S.on.bonus?S.bonus:0);
+const SH={irregular:[[-22,0],[24,0],[26,34],[2,42],[-22,36]],trapezoid:[[-30,0],[32,0],[24,46],[-20,44]],L:[[-24,0],[24,0],[24,24],[8,24],[8,46],[-24,46]]};
+const audit=[];let lastVol=null,volF=null,TR=null;
+/* ---------- geometry ---------- */
+const sa=p=>p.reduce((s,q,i)=>{const r=p[(i+1)%p.length];return s+q[0]*r[1]-r[0]*q[1]},0)/2;
+const cent=p=>[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];
+const inP=(pt,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>pt[1])!=(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+const dSeg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+const sx=(a,b,c,d)=>cr(a,b,c)*cr(a,b,d)<0&&cr(c,d,a)*cr(c,d,b)<0;
+function valid(p){const n=p.length;if(n<3)return 'Draw at least 3 corners.';
+  for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i==0&&j==n-1)continue;if(sx(p[i],p[(i+1)%n],p[j],p[(j+1)%n]))return 'Plot edges cross. Drag a corner to fix it.'}
+  const A=Math.abs(sa(p));if(A<100)return 'Plot is under 100 m².';if(A>20000)return 'Plot is over 2 ha (limit of this tool).';
+  if(!S.fr.size)return 'Click an edge on the map to mark it as the road frontage.';return ''}
+function orient(P){if(sa(P)<0){P.reverse();return P.length-2}return 0}
+function nearRoad(pt,ex){let b={d:1e9,w:12};for(const r of SITE.r)if(!(ex&&r.c=='service'))for(let i=0;i<r.p.length-1;i++){const d=dSeg(pt,r.p[i],r.p[i+1]);if(d<b.d)b={d,w:r.w}}return b}
+function autoRoad(){const n=S.poly.length,pick=ex=>{let bi=0,bd=1e9,bw=12;for(let i=0;i<n;i++){const a=S.poly[i],b=S.poly[(i+1)%n],r=nearRoad([(a[0]+b[0])/2,(a[1]+b[1])/2],ex);if(r.d<bd){bd=r.d;bi=i;bw=r.w}}return{bi,bd,bw}};
+  let r=pick(1);if(r.bd>=40)r=pick(0);S.fr=new Set([r.bi]);if(r.bd<40){S.rw=Math.round(r.bw);syncRules()}}
+function defaultPlot(){let b=null;
+  for(const r of SITE.r)if(r.w>=12)for(let i=0;i<r.p.length-1;i++){const a=r.p[i],c=r.p[i+1],l=Math.hypot(c[0]-a[0],c[1]-a[1]),m=[(a[0]+c[0])/2,(a[1]+c[1])/2];
+    if(l>45&&Math.hypot(m[0],m[1])<200&&(!b||l>b.l))b={a,c,l,m,w:r.w}}
+  const a=b?b.a:[-30,0],c=b?b.c:[30,0],m=b?b.m:[0,0],w=b?b.w:12,L=Math.hypot(c[0]-a[0],c[1]-a[1]),t=[(c[0]-a[0])/L,(c[1]-a[1])/L],n=[-t[1],t[0]];
+  const mk=(s,du)=>SH[S.shape].map(([u,v])=>[m[0]+t[0]*(u+du)+s*n[0]*(v+w/2+3),m[1]+t[1]*(u+du)+s*n[1]*(v+w/2+3)]);
+  const sc=(s,du)=>{const P=mk(s,du);return([...P,cent(P)].some(onRoad)?1000:0)+SITE.b.filter(q=>inP(cent(P),q.p)||P.some(v=>inP(v,q.p))).length};
+  let best=[1e9,1,0];for(const du of[0,25,-25,50,-50,75,-75,100,-100])for(const sd of[1,-1]){const v=sc(sd,du);if(v<best[0])best=[v,sd,du]}
+  const P=mk(best[1],best[2]);orient(P);S.poly=P;autoRoad()}
+/* ---------- rule engine: grid of 1 m cells, per-cell max height ---------- */
+function field(){const p=S.poly,n=p.length,T=TY(),A=Math.abs(sa(p));
+  const E=p.map((q,i)=>[q,p[(i+1)%n]]),fr=[...S.fr].filter(i=>i<n),tallOK=!S.on.road||S.rw>=10;
+  const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.floor(Math.min(...xs)),x1=Math.ceil(Math.max(...xs)),y0=Math.floor(Math.min(...ys)),y1=Math.ceil(Math.max(...ys));
+  const ok=(pt,f,s)=>{for(let i=0;i<n;i++)if(dSeg(pt,E[i][0],E[i][1])<(S.fr.has(i)?f:s))return false;return true};
+  const cells=[],keys=new Set();let inA=0;
+  for(let x=x0;x<x1;x++)for(let y=y0;y<y1;y++){const pt=[x+.5,y+.5];if(!inP(pt,p))continue;inA++;
+    if(S.on.set&&!ok(pt,S.lowF,S.lowS))continue;
+    let dm=1e9;for(const i of fr)dm=Math.min(dm,dSeg(pt,E[i][0],E[i][1]));
+    const sky=S.on.sky?S.sky*(S.rw+dm):300,cap=S.on.cap?S.cap:300;
+    let h=Math.min(23,sky,cap);if(tallOK&&(!S.on.set||ok(pt,S.tallF,S.tallS)))h=Math.min(cap,sky,300);
+    if(h>=T.f){cells.push({x:x+.5,y:y+.5,h,sky});keys.add((x+.5)+','+(y+.5))}}
+  return{A,cells,keys,inA,vol:cells.reduce((s,c)=>s+c.h,0),maxH:Math.max(0,...cells.map(c=>c.h))}}
+function frame(){const n=S.poly.length,f=[...S.fr].sort((a,b)=>a-b)[0]||0,a=S.poly[f],b=S.poly[(f+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]),t=[(b[0]-a[0])/L,(b[1]-a[1])/L];
+  return c=>{const d=[c.x-a[0],c.y-a[1]];return[d[0]*t[0]+d[1]*t[1],-d[0]*t[1]+d[1]*t[0]]}}
+/* ---------- concept designs: built only from allowed cells ---------- */
+function design(F,id){const T=TY(),A=F.A,bud=farE()*A,bgt=id=='C'?1e12:bud,fr=frame();
+  const cs=F.cells.map(c=>({...c,fl:Math.floor(c.h/T.f),uv:fr(c)}));
+  let pf=S.pod||(id=='A'?T.pod:3),P=cs.filter(c=>c.fl>=pf);if(!P.length){pf=1;P=cs.filter(c=>c.fl>=1)}
+  if(!P.length||bgt<=0)return null;
+  while(pf>1&&P.length*pf>bgt)pf--;
+  if(P.length*pf>bgt){const n=Math.floor(bgt/pf);if(n<1)return null;P=P.slice().sort((a,b)=>a.uv[1]-b.uv[1]).slice(0,n)}
+  const pk=new Set(P.map(c=>c.x+','+c.y)),TL=cs.filter(c=>c.fl>=pf+5&&pk.has(c.x+','+c.y));let TW=[];
+  if(TL.length){const vM=Math.max(...TL.map(c=>c.uv[1])),us=TL.map(c=>c.uv[0]),uc=(Math.min(...us)+Math.max(...us))/2;
+    TW=id=='C'?TL:id=='A'?TL.filter(c=>Math.abs(c.uv[0]-uc)<=S.plate/2&&c.uv[1]>=vM-S.plate*.87):TL.filter(c=>c.uv[1]>=vM-S.plate*.67)}
+  if(S.cov<100&&id!='C'){const n=Math.floor(P.length*S.cov/100),kp=new Set(P.slice().sort((a,b)=>a.uv[1]-b.uv[1]).slice(0,n).map(c=>c.x+','+c.y));TW.forEach(c=>kp.add(c.x+','+c.y));P=P.filter(c=>kp.has(c.x+','+c.y));if(!P.length)return null}
+  let tf=pf;if(TW.length)tf=Math.min(Math.min(...TW.map(c=>c.fl)),pf+Math.floor((bgt-P.length*pf)/TW.length));
+  if(S.fl>0&&id!='C')tf=S.fl>pf&&TW.length?S.fl:pf;
+  let kind=id=='A'?'Podium + tower':id=='B'?'Podium + rear slab':'Full envelope (stress test)';
+  if(tf<=pf){TW=[];pf=S.fl>0&&id!='C'?S.fl:Math.max(1,Math.min(Math.min(...P.map(c=>c.fl)),Math.floor(bgt/P.length)));tf=pf;kind='Mid-rise block (no tower fits)'}
+  const ts=new Set(TW.map(c=>c.x+','+c.y)),cells=P.map(c=>({x:c.x,y:c.y,h:c.h,sky:c.sky,fl:id=='C'?c.fl:ts.has(c.x+','+c.y)?tf:(S.fl>0&&!TW.length?pf:Math.min(pf,c.fl))}));
+  const gfa=cells.reduce((s,c)=>s+c.fl,0),pg=cells.reduce((s,c)=>s+Math.min(c.fl,pf),0),fp=cells.length,maxH=Math.max(...cells.map(c=>c.fl*T.f));
+  const osr=gfa?(A-fp)/gfa:0,stalls=Math.ceil(gfa/S.park),need=stalls*30,avail=pg+fp*S.base,nsa=gfa*T.e,gridErr=Math.abs(F.inA-A)/A;
+  const off=k=>!S.on[k];
+  const hasT=TW.length>0&&tf>pf,tw=S.type=='office'?'Office floors':'Residential floors',pal={ret:'#f2b84b',pod:'#9aa5b1',tow:({A:'#e57f95',B:'#5fb3c4',C:'#d9a441'})[id],roof:'#3fa66b'},top=Math.max(...cells.map(c=>c.fl));
+  let bands=id=='C'?[{n:'Ground floor: lobby & retail',a:0,b:1,c:pal.ret},{n:tw+', upper storeys',a:1,b:top,c:pal.tow}]:!hasT?[{n:'Ground lobby, drop-off & retail',a:0,b:1,c:pal.ret},{n:tw,a:1,b:99,c:pal.tow}]:
+    id=='A'?[{n:'Ground lobby, drop-off & retail',a:0,b:1,c:pal.ret},{n:'Parking & shared amenity podium',a:1,b:pf,c:pal.pod},{n:tw+' (tower)',a:pf,b:tf-1,c:pal.tow},{n:'Roof plant & sky deck',a:tf-1,b:tf,c:pal.roof}]:
+    [{n:'Active retail & F&B frontage',a:0,b:Math.min(2,pf),c:pal.ret},{n:'Commercial & parking deck',a:Math.min(2,pf),b:pf,c:pal.pod},{n:tw+' (slab)',a:pf,b:tf-1,c:pal.tow},{n:'Roof plant & sky deck',a:tf-1,b:tf,c:pal.roof}];
+  bands.forEach(b=>b.gfa=cells.reduce((s,c)=>s+Math.max(0,Math.min(c.fl,b.b)-b.a),0));bands=bands.filter(b=>b.gfa>0);
+  const bsum=bands.reduce((s,b)=>s+b.gfa,0);
+  const ck=(n,ok,r,a,off)=>({n,ok,r,a,v:a,off});
+  const checks=[
+   ck('Floor area ratio',gfa<=bud+1e-6,`≤ ${farE()} (${bud.toFixed(0)} m²)`,`${(gfa/A).toFixed(2)} (${gfa.toFixed(0)} m²)`),
+   ck('Open space ratio',osr>=S.osr/100,`≥ ${S.osr}% of GFA`,`${(osr*100).toFixed(1)}% of GFA`),
+   ck('Inside setbacks',cells.every(c=>F.keys.has(c.x+','+c.y)),'Clear of every plot edge',`${fp} ground cells, all inside`,off('set')),
+   ck('Height cap',maxH<=S.cap,`≤ ${S.cap} m`,`${maxH.toFixed(0)} m`,off('cap')),
+   ck('Sky plane (H ≤ k × road + d)',cells.every(c=>c.fl*T.f<=c.sky+1e-6),`≤ ${S.sky} × (${S.rw} m road + d)`,`${maxH.toFixed(0)} m at the tallest point`,off('sky')),
+   ck('Tall building needs road ≥ 10 m',maxH<=23||S.rw>=10,'Road ≥ 10 m if taller than 23 m',maxH>23?`${S.rw} m road, ${maxH.toFixed(0)} m tall`:'Not tall, not needed',off('road')),
+   ck(`Parking fits (${S.base} basement levels)`,need<=avail,`${stalls} stalls (${need.toFixed(0)} m²)`,`${avail.toFixed(0)} m² available`),
+   ck('Grid area matches plot',gridErr<.03,'Within 3% of plot area',`${(gridErr*100).toFixed(1)}% (${F.inA} vs ${A.toFixed(0)} m²)`),
+   ck('Floor areas add up',Math.abs(bsum-gfa)<1e-6,'Uses add up to total GFA',`${bsum.toFixed(0)} m² vs ${gfa.toFixed(0)} m²`)];
+  return{id,kind,cells,pf,tf,gfa,pg,tg:gfa-pg,fp,maxH,osr,nsa,units:Math.floor(nsa/T.u),checks,floors:Math.max(...cells.map(c=>c.fl)),T,bands,title:({A:'A · Landmark tower',B:'B · Street slab',C:'C · Max envelope'})[id],blurb:({A:'A slim tower on a lively podium: shops and lobby at the street, parking and amenity above, homes or offices on top. Leaves the most open ground.',B:'A longer, shallower block set toward the back, with retail along the road so the street edge feels active.',C:'Everything the rules physically allow. A ceiling to measure against, not a design to build.'})[id]}}
+/* ---------- UI: rules ---------- */
+const RULES=[
+ ['far','Max FAR',.5,'V','Zone พ.5 is 10:1 in the 2013 Bangkok plan. That this plot is in พ.5 is an assumption: confirm on BMA CityPlan.'],
+ ['bonus','FAR bonus when switched on',.1,'A','Press reports describe a bonus of up to 20% of FAR in the CBD for projects that open public passages. Whether it applies here is unconfirmed.'],
+ ['osr','Min OSR, % of GFA',.5,'A','Confirm in the plan schedule for the zone.'],
+ ['rw','Road width (ROW), m',1,'A','Prefilled from the OSM carriageway width. Use the surveyed right of way.'],
+ ['cap','Height cap, m',5,'A','No zone cap found. Set an airport or district limit if one applies.'],
+ ['sky','Sky plane k (H ≤ k × (road + d))',.1,'A','Ministerial Regulation 55. Confirm the clause.'],
+ ['lowF','Front setback, up to 23 m',.5,'A','Confirm in MR 33 / MR 55.'],
+ ['lowS','Side and rear, up to 23 m',.5,'A',''],
+ ['tallF','Front setback, over 23 m',.5,'A',''],
+ ['tallS','Side and rear, over 23 m',.5,'A','High-rise rules, MR 33. Confirm the figure.'],
+ ['park','Parking, m² GFA per stall',10,'A','Confirm the BMA parking schedule.']];
+const TOGS=[['set','Setbacks'],['sky','Sky plane'],['cap','Height cap'],['road','10 m road rule'],['bonus','FAR bonus']];
+$('tog').innerHTML=TOGS.map(([k,l])=>`<label><input type=checkbox data-k=${k} ${S.on[k]?'checked':''}> ${l}</label>`).join('');
+$('tog').onchange=e=>{const v0=lastVol,k=e.target.dataset.k;S.on[k]=e.target.checked?1:0;update();logC(k+' rule',S.on[k]?'off':'on',S.on[k]?'on':'off',v0);update()};
+const CL={far:[.1,30],bonus:[0,10],osr:[0,50],rw:[3,100],cap:[10,400],sky:[.5,5],lowF:[0,30],lowS:[0,30],tallF:[0,30],tallS:[0,30],park:[20,500]};
+const HD={far:'1. Zoning &amp; density',rw:'2. Road frontage &amp; setbacks',sky:'3. Height, sky plane &amp; parking'},SL={rw:[6,40,1],cap:[20,300,5]},ORD=['far','bonus','osr','rw','lowF','lowS','tallF','tallS','sky','cap','park'];
+$('rules').innerHTML=RULES.slice().sort((a,b)=>ORD.indexOf(a[0])-ORD.indexOf(b[0])).map(([k,l,st,s,src])=>`${HD[k]?`<h3>${HD[k]}</h3>`:''}<div class=rr><span>${l}<span class="st ${s}">${s=='V'?'VERIFIED':'ASSUMPTION'}</span></span><input type=number step=${st} min=${CL[k][0]} max=${CL[k][1]} data-k=${k}>${SL[k]?`<input type=range class=sl data-k=${k} min=${SL[k][0]} max=${SL[k][1]} step=${SL[k][2]}>`:''}${src?`<div class=src>${src}</div>`:''}</div>`).join('')+
+ `<div class=rr><span>Tall building needs road ≥ 10 m<span class="st V">VERIFIED</span></span><span></span><div class=src>MR 33 (1992), clause 2. Cited in Bangkok Metropolitan court rulings.</div></div>`;
+function syncRules(){document.querySelectorAll('#rules input').forEach(i=>{if(document.activeElement!==i)i.value=S[i.dataset.k]})}
+$('rules').onfocusin=e=>{e.target.dataset.pv=e.target.value;volF=lastVol};
+$('rules').onchange=e=>{logC(e.target.dataset.k,e.target.dataset.pv,e.target.value,volF);update()};
+$('rules').oninput=e=>{const k=e.target.dataset.k;let v=parseFloat(e.target.value);if(!isNaN(v)&&CL[k]){v=Math.min(CL[k][1],Math.max(CL[k][0],v));S[k]=v;if(k=='lowF')S.autoF=0;if(k=='lowS'||k=='tallS')S.autoS=0;update()}};
+$('type').onchange=e=>{const v0=lastVol,a=S.type;S.type=e.target.value;update();logC('building type',a,S.type,v0);update()};
+$('wall').onchange=e=>{const v0=lastVol,a=S.wall;S.wall=e.target.value;S.autoS=1;update();logC('side walls',a,S.wall,v0);update()};
+$('shape').onchange=e=>{S.shape=e.target.value;$('bReset').onclick()};
+function autoSb(){if(S.autoF)S.lowF=S.rw>=20?6:S.rw>=10?3:2;
+  if(S.autoS){S.lowS=S.wall=='open'?3:.5;S.tallS=S.wall=='open'?6:3;if(S.type=='office'&&S.lowS<3)S.lowS=3}syncRules()}
+function logC(p,a,b,v0){const d=(lastVol??0)-(v0??0);audit.unshift({t:new Date().toLocaleTimeString(),p,a,b,i:v0==null?'':`${d>0?'+':''}${d.toFixed(0)} m³ allowed volume`});audit.length=Math.min(audit.length,60)}
+$('note').innerHTML='Rules reflect the 2013 Bangkok plan. The fourth revision is in its 90-day public notice and is expected to take effect around mid-2027, so this tool uses the 2013 plan.<br>GFA counts every floor of the footprint; core, parking and balcony exemptions are not modelled.';
+function panel(err,F,D){const d=D&&D[S.tab];
+  $('pv').innerHTML=[['chk','Compliance'],['cmp','Compare & Areas'],['aud','Audit ('+audit.length+')'],['tst','Tests']].map(([k,l])=>`<button class="${S.pv==k?'on':''}" onclick="S.pv='${k}';update()">${l}</button>`).join('');
+  $('tabs').innerHTML=['A','B','C'].map(k=>{const x=D&&D[k],f=x?x.checks.filter(c=>!c.ok&&!c.off).length:0;return `<button class="cc ${S.tab==k?'on':''}" onclick="S.tab='${k}';update()"><span class=ccn>${k=='C'?'Stress-Test':'Concept '+k}<i class="${x&&!f?'good':'bad'}">${x&&!f?'✓':'✕'}</i></span><span class="mono acc">FAR ${x&&F?(x.gfa/F.A).toFixed(2):'–'}</span><span class=m>${x?x.floors+'F · '+x.maxH.toFixed(0)+'m':'none fits'}</span></button>`}).join('');
+  {const dd=D&&D[S.tab],ff=dd?dd.checks.filter(c=>!c.ok&&!c.off).length:1;const bad=err||!dd||ff,pr=err?[]:prov();$('badge').textContent=bad?'FAIL':pr.length?'PASS (provisional)':'PASS';$('badge').className=bad?'':pr.length?'w':'p';$('desc').innerHTML=dd?`<b>${dd.title}: ${dd.kind}</b><p class=m>${dd.blurb}</p>`:'<span class=m>No design to show.</span>'}
+  if(err){$('sum').innerHTML='';$('chk').innerHTML=`<p class=err>${err}</p>`;return}
+  const T=TY();
+  const c=(b,s)=>`<div class=card><b>${b}</b><span>${s}</span></div>`;
+  $('sum').innerHTML=c(F.A.toFixed(0)+' m²','Plot area')+c((F.A*farE()).toFixed(0)+' m²','Max GFA (FAR '+farE()+')')+c((F.vol/1000).toFixed(1)+'k m³','Allowed volume')+c(F.cells.length+' m²','Buildable footprint')+
+    c(F.maxH.toFixed(0)+' m','Tallest allowed point')+(d?c(d.gfa.toFixed(0)+' m²',`Concept ${d.id} GFA, FAR ${(d.gfa/F.A).toFixed(2)}`):c('none','No design fits'));
+  if(!d){$('chk').innerHTML=advise(F,D,null);return}
+  const fails=d.checks.filter(k=>!k.ok&&!k.off).length;
+  $('chk').innerHTML=S.pv!='chk'?pvx(D,F):provCard()+`<p><b>${fails?'Does not fit: '+fails+' check(s) fail, see What now below':'Fits: all checks pass'}</b> · ${d.floors} floors, ${d.maxH.toFixed(0)} m · ${d.units} ${T.ul}</p>`+
+   stack(d)+'<p class=m>PASS means this design meets the rule. FAIL means it breaks it. RULE OFF means you switched the rule off, so it was not tested. Tap any row to read what it checks and why.</p>'+d.checks.map(ckRow).join('')+
+   `<p class=m style="margin-top:8px">Areas: podium ${d.pg.toFixed(0)} + upper ${d.tg.toFixed(0)} = ${d.gfa.toFixed(0)} m² GFA. Ground footprint ${d.fp} m², open ${(F.A-d.fp).toFixed(0)} m². Net sellable ${d.nsa.toFixed(0)} m² at ${(T.e*100).toFixed(0)}% efficiency.</p>`+advise(F,D,d)}
+/* ---------- plan view (2D map built from the same OSM data) ---------- */
+const pc=$('plan'),px=pc.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2);let V={x:0,y:0,s:2.2};
+function drawPlan(){const W=pc.clientWidth,H=pc.clientHeight;if(pc.width!=W*dpr){pc.width=W*dpr;pc.height=H*dpr}
+  px.setTransform(dpr,0,0,dpr,0,0);px.fillStyle=TH().pb;px.fillRect(0,0,W,H);
+  const sp=p=>[W/2+(p[0]-V.x)*V.s,H/2-(p[1]-V.y)*V.s],path=pts=>{px.beginPath();pts.forEach((p,i)=>{const s=sp(p);i?px.lineTo(s[0],s[1]):px.moveTo(s[0],s[1])})};
+  px.fillStyle=TH().pg;SITE.g.forEach(g=>{path(g.p);px.fill()});
+  px.lineCap='round';px.lineJoin='round';px.strokeStyle=TH().pr;SITE.r.forEach(r=>{path(r.p);px.lineWidth=Math.max(2,r.w*V.s);px.stroke()});
+  px.fillStyle=TH().pbl;SITE.b.forEach(b=>{path(b.p);px.fill()});
+  const P=S.draw?S.draft:S.poly,n=P.length;
+  if(n>1){path(P);if(!S.draw){px.closePath();px.fillStyle='rgba(194,65,95,.2)';px.fill()}px.strokeStyle=TH().edge;px.lineWidth=1.5;px.stroke()}
+  if(!S.draw)for(let i=0;i<n;i++){const a=sp(P[i]),b=sp(P[(i+1)%n]),f=S.fr.has(i);px.beginPath();px.moveTo(a[0],a[1]);px.lineTo(b[0],b[1]);px.strokeStyle=f?'#c2415f':TH().edge;px.lineWidth=f?4:1.5;px.stroke();
+    px.fillStyle=TH().ink;px.font='11px system-ui';px.fillText(Math.hypot(P[(i+1)%n][0]-P[i][0],P[(i+1)%n][1]-P[i][1]).toFixed(1)+' m',(a[0]+b[0])/2+4,(a[1]+b[1])/2-4)}
+  if(S.draw&&n&&mouse){const a=sp(P[n-1]),b=sp(mouse);px.beginPath();px.moveTo(a[0],a[1]);px.lineTo(b[0],b[1]);px.setLineDash([5,4]);px.strokeStyle='#c2415f';px.stroke();px.setLineDash([])}
+  P.forEach(q=>{const s=sp(q);px.beginPath();px.arc(s[0],s[1],5,0,7);px.fillStyle='#fff';px.fill();px.strokeStyle='#c2415f';px.lineWidth=2;px.stroke()})}
+let mouse=null,drag=-1,pan=null,down=null;
+const wpt=e=>{const r=pc.getBoundingClientRect();return[(e.clientX-r.left-r.width/2)/V.s+V.x,-(e.clientY-r.top-r.height/2)/V.s+V.y]};
+const snap=p=>p.map(v=>Math.round(v*2)/2);
+function edgeAt(p){const n=S.poly.length;for(let i=0;i<n;i++)if(dSeg(p,S.poly[i],S.poly[(i+1)%n])*V.s<7)return i;return -1}
+pc.onpointerdown=e=>{pc.setPointerCapture(e.pointerId);const p=wpt(e);down={x:e.clientX,y:e.clientY,m:0};if(S.draw)return;
+  drag=S.poly.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])*V.s<10);if(drag<0)pan={x:e.clientX,y:e.clientY,vx:V.x,vy:V.y}};
+pc.onpointermove=e=>{mouse=wpt(e);if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>4)down.m=1;
+  if(drag>=0){S.poly[drag]=snap(mouse);update()}else if(pan){V.x=pan.vx-(e.clientX-pan.x)/V.s;V.y=pan.vy+(e.clientY-pan.y)/V.s;drawPlan()}else if(S.draw)drawPlan()};
+pc.onpointerup=e=>{const p=wpt(e);
+  if(S.draw){if(down&&!down.m){S.draft.push(snap(p));drawPlan()}}
+  else if(drag>=0)rebuildCtx();
+  else if(down&&!down.m){const i=edgeAt(p);if(i>=0){S.fr.has(i)?S.fr.delete(i):S.fr.add(i);update()}}
+  drag=-1;pan=null;down=null};
+pc.ondblclick=e=>{const p=wpt(e);
+  if(S.draw){S.draft.pop();finish();return}
+  const i=edgeAt(p);if(i<0)return;const nf=new Set();S.fr.forEach(j=>{if(j<i)nf.add(j);else if(j==i){nf.add(i);nf.add(i+1)}else nf.add(j+1)});
+  const a=S.poly[i],b=S.poly[(i+1)%S.poly.length],l=((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1])-a[1]*(b[0]-a[0]))/1;
+  S.poly.splice(i+1,0,snap(p));S.fr=nf;update();rebuildCtx()};
+pc.oncontextmenu=e=>{e.preventDefault();const p=wpt(e),i=S.poly.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])*V.s<10);
+  if(i<0||S.poly.length<=3)return;const n=S.poly.length,nf=new Set();
+  S.fr.forEach(j=>{if(j==i-1||(i==0&&j==n-1)||j==i)nf.add(i==0?n-2:i-1);else nf.add(j>i?j-1:j)});
+  S.poly.splice(i,1);S.fr=nf;update();rebuildCtx()};
+pc.onwheel=e=>{e.preventDefault();const p=wpt(e),f=e.deltaY<0?1.15:1/1.15;V.s=Math.min(10,Math.max(.4,V.s*f));V.x=p[0]-(p[0]-V.x)/f;V.y=p[1]-(p[1]-V.y)/f;drawPlan()};
+function finish(){if(S.draft.length<3){S.draw=false;$('bDraw').classList.remove('on');update();return}
+  const P=S.draft;orient(P);S.poly=P;S.draw=false;S.draft=[];$('bDraw').classList.remove('on');autoRoad();rebuildCtx();update();focus()}
+$('bDraw').onclick=()=>{S.draw=!S.draw;S.draft=[];$('bDraw').classList.toggle('on',S.draw);update()};
+$('bReset').onclick=()=>{S.draw=false;$('bDraw').classList.remove('on');defaultPlot();rebuildCtx();update();focus()};
+$('bSave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(SITE)],{type:'application/json'}));a.download='site.json';a.click()};
+addEventListener('keydown',e=>{if(e.key=='Escape'&&S.draw){S.draw=false;$('bDraw').classList.remove('on');update()}if(e.key=='Enter'&&S.draw)finish()});
+/* ---------- 3D scene ---------- */
+let R;try{R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap}catch(e){R={domElement:document.createElement('div'),setSize(){},render(){},shadowMap:{}};R.domElement.innerHTML='<p class=err style="padding:24px">WebGL is unavailable in this browser. The map, rules and checklist still work.</p>'}
+$('v3').appendChild(R.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color('#dde5ec');sc.fog=new THREE.Fog('#dde5ec',600,1500);
+const cam=new THREE.PerspectiveCamera(30,1,1,3000),oc=new THREE.OrbitControls(cam,R.domElement);oc.maxPolarAngle=1.45;
+sc.add(new THREE.HemisphereLight('#ffffff','#c9c3b8',.8));
+const sun=new THREE.DirectionalLight('#fff4e0',.85);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;Object.assign(sun.shadow.camera,{left:-230,right:230,top:230,bottom:-230,near:10,far:900});sc.add(sun,sun.target);
+const gm=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshLambertMaterial({color:'#e9e7e2'}));gm.rotation.x=-Math.PI/2;gm.receiveShadow=true;sc.add(gm);
+const ctx=new THREE.Group();sc.add(ctx);let need=1;
+const mat=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:.9,transparent:o<1,opacity:o,depthWrite:o>=1,side:THREE.DoubleSide});
+const envM=new THREE.Mesh(new THREE.BufferGeometry(),mat('#3b82f6',.22)),conM=new THREE.Group(),plotM=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:'#f6c9d3'}));
+envM.renderOrder=2;sc.add(envM,conM,plotM);let ol=null;
+function disp(o){o.traverse&&o.traverse(m=>{if(m.geometry)m.geometry.dispose()})}
+function rebuildCtx(){while(ctx.children.length){disp(ctx.children[0]);ctx.remove(ctx.children[0])}
+  const hit=b=>b.p.some(q=>inP(q,S.poly))||S.poly.some(q=>inP(q,b.p))||inP(cent(b.p),S.poly);
+  const bg=[];for(const b of SITE.b){if(b.p.length<4||Math.abs(sa(b.p))<10||hit(b))continue;
+    const g=new THREE.ExtrudeGeometry(new THREE.Shape(b.p.map(q=>new THREE.Vector2(q[0],q[1]))),{depth:b.h,bevelEnabled:false});g.rotateX(-Math.PI/2);bg.push(g)}
+  if(bg.length){const m=new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(bg),new THREE.MeshStandardMaterial({color:TH().b,roughness:.95}));m.castShadow=m.receiveShadow=true;ctx.add(m);bg.forEach(g=>g.dispose())}
+  const gg=SITE.g.filter(g=>g.p.length>3).map(g=>{const s=new THREE.ShapeGeometry(new THREE.Shape(g.p.map(q=>new THREE.Vector2(q[0],q[1]))));s.rotateX(-Math.PI/2);s.translate(0,.04,0);return s});
+  if(gg.length)ctx.add(new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(gg),new THREE.MeshLambertMaterial({color:TH().g})));
+  const P=[];for(const r of SITE.r)for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!l)continue;const nx=-(b[1]-a[1])/l*r.w/2,ny=(b[0]-a[0])/l*r.w/2;
+    const v=(x,y)=>[x,.06,-y],A=v(a[0]+nx,a[1]+ny),B=v(a[0]-nx,a[1]-ny),Cc=v(b[0]-nx,b[1]-ny),D=v(b[0]+nx,b[1]+ny);P.push(...A,...B,...Cc,...A,...Cc,...D)}
+  if(P.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();ctx.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:TH().r,side:THREE.DoubleSide})))}
+  need=1}
+function hm(cells,hf){const M=new Map(cells.map(c=>[c.x+','+c.y,hf(c)])),P=[],q=(a,b,c,d)=>P.push(...a,...b,...c,...a,...c,...d);
+  for(const c of cells){const h=hf(c),x0=c.x-.5,x1=c.x+.5,z0=-c.y-.5,z1=-c.y+.5,nb=(dx,dy)=>M.get((c.x+dx)+','+(c.y+dy))||0;
+    q([x0,h,z0],[x0,h,z1],[x1,h,z1],[x1,h,z0]);let n=nb(1,0);if(n<h)q([x1,n,z0],[x1,n,z1],[x1,h,z1],[x1,h,z0]);
+    n=nb(-1,0);if(n<h)q([x0,n,z1],[x0,n,z0],[x0,h,z0],[x0,h,z1]);n=nb(0,1);if(n<h)q([x0,n,z0],[x1,n,z0],[x1,h,z0],[x0,h,z0]);
+    n=nb(0,-1);if(n<h)q([x1,n,z1],[x0,n,z1],[x0,h,z1],[x1,h,z1])}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();return g}
+function hmB(cells,hf,y0,y1){const M=new Map(cells.map(c=>[c.x+','+c.y,hf(c)])),P=[],q=(a,b,c,d)=>P.push(...a,...b,...c,...a,...c,...d);
+  for(const c of cells){const h=hf(c);if(h<=y0)continue;const t=Math.min(h,y1),x0=c.x-.5,x1=c.x+.5,z0=-c.y-.5,z1=-c.y+.5,nb=(dx,dy)=>Math.max(M.get((c.x+dx)+','+(c.y+dy))||0,y0);
+    if(h<=y1)q([x0,t,z0],[x0,t,z1],[x1,t,z1],[x1,t,z0]);let n=nb(1,0);if(n<t)q([x1,n,z0],[x1,n,z1],[x1,t,z1],[x1,t,z0]);
+    n=nb(-1,0);if(n<t)q([x0,n,z1],[x0,n,z0],[x0,t,z0],[x0,t,z1]);n=nb(0,1);if(n<t)q([x0,n,z0],[x1,n,z0],[x1,t,z0],[x0,t,z0]);
+    n=nb(0,-1);if(n<t)q([x1,n,z1],[x0,n,z1],[x0,t,z1],[x1,t,z1])}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();return g}
+function scene(err,F,D){const d=D&&D[S.tab];
+  if(ol){sc.remove(ol);ol.geometry.dispose()}
+  const pts=S.poly.map(p=>new THREE.Vector3(p[0],.2,-p[1]));ol=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:'#c2415f'}));sc.add(ol);
+  plotM.geometry.dispose();if(S.poly.length>2){const g=new THREE.ShapeGeometry(new THREE.Shape(S.poly.map(q=>new THREE.Vector2(q[0],q[1]))));g.rotateX(-Math.PI/2);g.translate(0,.1,0);plotM.geometry=g}
+  envM.geometry.dispose();envM.geometry=F?hm(F.cells,c=>c.h):new THREE.BufferGeometry();
+  while(conM.children.length){const o=conM.children[0];o.geometry.dispose();o.material.dispose();conM.remove(o)}
+  if(d)for(const b of d.bands){const f=d.T.f,m=new THREE.Mesh(hmB(d.cells,c=>c.fl*f,b.a*f,b.b*f),mat(b.c,1));m.castShadow=m.receiveShadow=true;conM.add(m)}
+  $('leg').innerHTML=d?d.bands.map(b=>`<div><i style="background:${b.c}"></i>${b.n}</div>`).join(''):'';
+  if(S.poly.length)setSun(cent(S.poly));need=1}
+function setSun(c){const a=(S.sun-6)/12*Math.PI;sun.position.set(c[0]+Math.cos(a)*230,Math.max(25,Math.sin(a)*230),-c[1]+90);sun.target.position.set(c[0],0,-c[1])}
+function cview(k){const c=cent(S.poly);oc.target.set(c[0],12,-c[1]);
+  if(k=='top')cam.position.set(c[0],300,-c[1]+.5);else{const f=[...S.fr][0]||0,a=S.poly[f],b=S.poly[(f+1)%S.poly.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),t=[(b[0]-a[0])/L,(b[1]-a[1])/L];cam.position.set(c[0]-t[0]*230,35,-(c[1]-t[1]*230))}oc.update();need=1}
+function focus(){const c=cent(S.poly);oc.target.set(c[0],12,-c[1]);cam.position.set(c[0]+130,120,-c[1]+170);oc.update();need=1}
+function size(){const w=$('v3').clientWidth,h=$('v3').clientHeight;if(!w||!h)return;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();drawPlan();need=1}
+oc.addEventListener('change',()=>need=1);new ResizeObserver(size).observe($('v3'));
+$('tg').innerHTML='<button id=tX>⤢ Enlarge</button><button id=tF>3D Orbit</button><button id=tT>Top Plan</button><button id=tR>2:1 Slope</button>';
+$('tl').innerHTML='<button id=tC class=on>OSM Context</button><button id=tE class=on>Allowed Envelope</button><button id=tD class=on>Concept Massing</button><label class=m style="margin-left:auto;background:var(--pa);padding:4px 10px;border-radius:20px;border:1px solid var(--ln)">Sun <input type=range id=sunr min=7 max=17 step=.25 value=14 style="width:90px;vertical-align:middle"> <span id=sunl>14:00</span></label>';
+const tog=(b,o)=>{$(b).onclick=()=>{$(b).classList.toggle('on');o.visible=$(b).classList.contains('on');need=1}};tog('tC',ctx);tog('tE',envM);tog('tD',conM);$('tF').onclick=focus;$('tT').onclick=()=>cview('top');$('tR').onclick=()=>cview('road');$('sunr').oninput=e=>{S.sun=+e.target.value;const h=Math.floor(S.sun),m=Math.round((S.sun-h)*60);$('sunl').textContent=h+':'+String(m).padStart(2,'0');setSun(cent(S.poly));need=1};
+(function tick(){if(need){R.render(sc,cam);need=0}requestAnimationFrame(tick)})();
+const CKI=[{p:'Floor area ratio',a:'Adds up the floor area of every storey and compares it with FAR × plot area.',w:'It caps how much you can build, so roads, utilities and transit can cope.',f:'Remove floors, or check whether you qualify for a FAR bonus.',q:'floor area ratio'},
+{p:'Open space ratio',a:'Divides the ground left open by the total floor area.',w:'It guarantees light, air and green space at street level as buildings get bigger.',f:'Cover less ground (podium coverage) or build fewer floors.',q:'open space'},
+{p:'Inside setbacks',a:'Checks that every ground cell of the building is clear of each plot edge by the required distance.',w:'Fire access, daylight and privacy between neighbours.',f:'Pull the building away from the edge.',q:'setbacks'},
+{p:'Height cap',a:'Compares the tallest point with the flat height limit.',w:'Airports, heritage views or local limits can cap height whatever the plot size.',f:'Remove floors.',q:'height cap'},
+{p:'Sky plane',a:'Checks every cell stays under k × (road width + distance back from the road).',w:'It keeps daylight reaching the street.',f:'Move mass toward the back of the plot, or lower the floors.',q:'sky plane'},
+{p:'Tall building needs road',a:'If any part is taller than 23 m, checks the road in front is at least 10 m wide.',w:'Fire engines and crowds must be able to reach a tall building.',f:'Front a wider road, or stay at 23 m.',q:'10 m road'},
+{p:'Parking',a:'Compares the stalls needed (GFA ÷ m² per stall) with the space in the podium and basements.',w:'It keeps cars off the street.',f:'Add basement levels, or build less floor area.',q:'parking'},
+{p:'Grid area',a:'Compares the area measured on the 1 m grid with the true plot area.',w:'This tests the tool, not your design: it shows the maths is accurate.',f:'The plot is very small or odd, so treat the numbers as approximate.'},
+{p:'Floor areas',a:'Adds the area of each use (retail, parking, homes, roof) and compares it with total GFA.',w:'It makes sure no floor area is lost or counted twice.',f:'This points to a bug in the tool. Please report it.'}];
+function runT(){TR=runTests();S.pv='tst';update();setBadge()}
+function setBadge(){if(!TR)return;const n=TR.filter(r=>r.ok).length;$('bTest').textContent=`✓ ${n}/${TR.length}`;$('bTest').className=n==TR.length?'ok':'bad'}
+const rbq=q=>{go('sG');$('gq').value=q;renderGuide()};
+const CKS={'Floor area ratio':'V','Open space ratio':'A','Inside setbacks':'A','Height cap':'A','Sky plane':'A','Tall building needs road':'V','Parking':'A'};
+function ckRow(k){const i=CKI.find(x=>k.n.startsWith(x.p))||{a:'',w:'',f:''},st=k.off?'RULE OFF':k.ok?'PASS':'FAIL',sk=Object.keys(CKS).find(x=>k.n.startsWith(x)),b=sk?CKS[sk]:'';
+  return `<div class="ckc ${k.ok||k.off?'':'f'}"><div class=ckh><span class=ico style="color:var(--${k.off?'mut':k.ok?'ok':'bad'})">${k.off?'○':k.ok?'✓':'✕'}</span><b>${k.n}</b>${b?`<span class="st ${b}">${b=='V'?'VERIFIED':'ASSUMPTION'}</span>`:''}<span class="pill ${k.off?'off':k.ok?'pass':'fail'}">${st}</span></div><div class="ra mono"><div><small>REQUIRED</small><br>${k.r}</div><div><small>ACTUAL</small><br>${k.a}</div></div><details><summary>What this means</summary><div class=ckb><p><b>What it checks.</b> ${i.a}</p><p><b>Why the rule exists.</b> ${i.w}</p><p><b>${k.ok||k.off?'If it ever fails':'How to fix it'}.</b> ${i.f}</p>${i.q?`<button onclick="rbq('${i.q}')">Read the full rule →</button>`:''}</div></details></div>`}
+function stack(d){const mf=Math.min;return `<div class=stk>`+d.bands.slice().reverse().map(b=>{const t=mf(b.b,d.floors);return `<div class=sb style="background:${b.c};flex:${Math.max(t-b.a,1)}"><b>${b.n}</b><span>floor${t-b.a>1?'s':''} ${b.a+1}${t-b.a>1?'–'+t:''} · ${b.gfa.toFixed(0)} m² · ${(b.gfa/d.gfa*100).toFixed(0)}%</span></div>`}).join('')+'</div>'}
+function openMap(k){const c=S.poly.length>2?cent(S.poly):[0,0],[la,lo]=fromL(c[0],c[1]),a=la.toFixed(6),b=lo.toFixed(6);
+  window.open(k=='sat'?`https://www.google.com/maps/@?api=1&map_action=map&center=${a},${b}&zoom=19&basemap=satellite`:`https://www.openstreetmap.org/?mlat=${a}&mlon=${b}#map=19/${a}/${b}`,'_blank','noopener')}
+function renderLoc(){if(S.poly.length<3){$('locTxt').textContent='';return}const c=cent(S.poly),[la,lo]=fromL(c[0],c[1]),d=Math.hypot(c[0],c[1]),out=d>C.R-20;
+  $('locTxt').innerHTML=`<span class=mono>${la.toFixed(5)}°N, ${lo.toFixed(5)}°E</span><br>${out?'<span class=err>Outside</span>':'Inside'} the loaded map area (${d.toFixed(0)} m from its centre, radius ${C.R} m).`}
+async function goTo(la,lo){if(!(la>=13.4&&la<=14.1&&lo>=100.2&&lo<=100.95)){$('locMsg').innerHTML='<span class=err>This tool covers Bangkok only (about 13.4 to 14.1 °N, 100.2 to 100.95 °E).</span>';return}
+  C.lat=la;C.lng=lo;mLng=111320*Math.cos(la*Math.PI/180);S.zone=false;$('zc').checked=false;$('locMsg').textContent='';$('src').textContent='Loading OpenStreetMap data for the new location…';
+  try{await loadSite(true);afterLoad()}catch(e){$('src').innerHTML='<span class=err>Could not load that location: '+e.message+'</span>'}}
+function goHere(){const c=cent(S.poly),[la,lo]=fromL(c[0],c[1]);goTo(la,lo)}
+$('bGo').onclick=()=>{const m=$('goto').value.match(/(-?\d+\.?\d*)\s*[,\s]\s*(-?\d+\.?\d*)/);if(!m){$('locMsg').innerHTML='<span class=err>Enter lat, lng, for example 13.7306, 100.5698</span>';return}goTo(+m[1],+m[2])};
+$('zc').onchange=e=>{S.zone=e.target.checked;update()};$('bMap').onclick=()=>openMap('osm');
+const DEF={far:10,osr:3,sky:2,cap:150,tallF:6,park:120},ONM={set:'setbacks',sky:'sky plane',cap:'height cap',road:'10 m road rule'};
+const onRoad=pt=>SITE.r.some(r=>{for(let i=0;i<r.p.length-1;i++)if(dSeg(pt,r.p[i],r.p[i+1])<r.w/2-1)return true;return false});
+function prov(){const r=[];if(!S.zone)r.push("The plot's zone is not confirmed. พ.5 is assumed. Tick the box under Location &amp; zone once you have checked it.");
+  const off=Object.keys(ONM).filter(k=>!S.on[k]);if(off.length)r.push('Rules switched off: '+off.map(k=>ONM[k]).join(', ')+'.');
+  if(S.on.bonus)r.push('The FAR bonus is switched on, which assumes you qualify for it.');
+  const ed=Object.keys(DEF).filter(k=>S[k]!=DEF[k]);if(ed.length)r.push('Values edited from their defaults: '+ed.join(', ')+'.');
+  if(S.poly.length>2){const c=cent(S.poly);if(Math.hypot(c[0],c[1])>C.R-20)r.push('The plot is outside the loaded map area, so there are no real neighbours here. <button onclick="goHere()">Load this location</button>');
+    if([...S.poly,c].some(onRoad))r.push('The plot overlaps a road. Redraw the outline.')}
+  return r}
+function provCard(){const r=prov();return r.length?`<div class=adv style="border-left-color:#f59e0b"><b>Provisional result</b><br><span class=m>This is a what-if, not a statement of compliance, because:</span><ul style="margin:4px 0 0 16px;padding:0">${r.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+function pvx(D,F){const T=TY();
+  if(S.pv=='cmp'){const ks=['A','B','C'],Rw=[['Type',d=>d.kind],['Floors',d=>d.floors],['Height',d=>d.maxH.toFixed(0)+' m'],['GFA',d=>d.gfa.toFixed(0)+' m²'],['FAR',d=>(d.gfa/F.A).toFixed(2)],['Footprint',d=>d.fp+' m²'],['OSR',d=>(d.osr*100).toFixed(1)+'%'],['Net sellable',d=>d.nsa.toFixed(0)+' m²'],[T.ul,d=>d.units],['Checks failed',d=>d.checks.filter(k=>!k.ok&&!k.off).length]];
+    return `<table style="width:100%;font-size:12px;border-collapse:collapse"><tr><th></th>${ks.map(k=>`<th>${k}</th>`).join('')}</tr>`+Rw.map(([l,f])=>`<tr><td class=m style="padding:3px 0">${l}</td>${ks.map(k=>`<td>${D[k]?f(D[k]):'none'}</td>`).join('')}</tr>`).join('')+'</table>'}
+  if(S.pv=='aud')return audit.length?audit.map(a=>`<div class=row><span class=t><b>${a.p}</b>: ${a.a} → ${a.b}<br><small class=m>${a.t} · ${a.i}</small></span></div>`).join(''):'<p class=m>Change a rule and it is logged here with its effect on allowed volume.</p>';
+  return `<button onclick="runT()">Run tests</button>`+(TR?`<p><b>${TR.filter(r=>r.ok).length} / ${TR.length} tests pass</b></p>`+TR.map(r=>`<div class=row><span class=t>${r.n}<br><small class=m>${r.d}</small></span><span class="pill ${r.ok?'pass':'fail'}">${r.ok?'PASS':'FAIL'}</span></div>`).join(''):'<p class=m>Checks the area maths, setbacks on rectangular and concave plots, the sky plane, bowtie rejection, and 150 random plots.</p>')}
+const fromL=(x,y)=>[C.lat+y/mLat,C.lng+x/mLng];
+function runTests(){const bak={...S,on:{...S.on},fr:new Set(S.fr),poly:S.poly.map(q=>[...q])},out=[],t=(n,ok,d)=>out.push({n,ok,d});
+  const BASE={type:'condo',far:10,bonus:2,osr:3,cap:150,sky:2,lowF:3,lowS:2,tallF:6,tallS:6,park:120,wall:'open',autoF:0,autoS:0,fl:0,pod:0,plate:30,cov:100,base:2,f2f:0,rw:12};
+  const setup=(poly,fr,o,on)=>{Object.assign(S,BASE,o||{});S.poly=poly;S.fr=new Set(fr||[0]);S.on=Object.assign({set:1,sky:1,cap:1,road:1,bonus:0},on||{});return field()};
+  const rect=(w,d)=>[[0,0],[w,0],[w,d],[0,d]],L=[[0,0],[48,0],[48,24],[16,24],[16,46],[0,46]],ds=F=>({A:design(F,'A'),B:design(F,'B'),C:design(F,'C')});
+  const inv=(F,d,id)=>{const b=[],f=d.T.f,n=S.poly.length;
+    if(![d.gfa,d.fp,d.maxH,d.osr,d.nsa].every(isFinite))b.push('not finite');
+    if(id!='C'&&!S.fl&&d.gfa>farE()*F.A+1e-6)b.push('FAR');
+    if(!d.cells.every(c=>inP([c.x,c.y],S.poly)&&F.keys.has(c.x+','+c.y)))b.push('containment');
+    if(S.on.set&&!d.cells.every(c=>S.poly.every((q,i)=>dSeg([c.x,c.y],q,S.poly[(i+1)%n])>=(S.fr.has(i)?S.lowF:S.lowS)-1e-9)))b.push('setback');
+    if(!S.fl&&!d.cells.every(c=>c.fl*f<=c.h+1e-6))b.push('height');
+    if(Math.abs(d.bands.reduce((s,x)=>s+x.gfa,0)-d.gfa)>1e-6)b.push('areas');return b};
+  try{
+    t('1. Shoelace area (40 × 25 = 1,000 m²)',Math.abs(sa(rect(40,25))-1000)<1e-9,sa(rect(40,25)).toFixed(3)+' m²');
+    let F=setup(rect(40,25),[0],{rw:8},{sky:0,cap:0});
+    t('2. Convex inward setbacks (front 3 m, sides 2 m: 36 × 20 = 720 m²)',F.cells.length==720,F.cells.length+' m² of buildable footprint');
+    t('3. Road under 10 m holds height to 23 m (720 × 23 = 16,560 m³)',Math.abs(F.vol-16560)<1e-6,F.vol+' m³');
+    F=setup(L,[0],{},{sky:0,cap:0});
+    t('4. Concave L plot: every cell inside the plot and clear of every edge',F.cells.length>0&&F.cells.every(c=>inP([c.x,c.y],L)&&L.every((q,i)=>dSeg([c.x,c.y],q,L[(i+1)%6])>=(i==0?3:2)-1e-9)),F.cells.length+' cells checked');
+    F=setup(L,[0],{rw:14});const d5=ds(F);
+    t('5. Notch rejection: no design cell inside the L plot\'s missing corner',!['A','B','C'].some(k=>d5[k]&&d5[k].cells.some(c=>c.x>16&&c.y>24)),'corner x > 16 m, y > 24 m is empty');
+    F=setup(rect(20,5),[0]);
+    t('6. Setback collapse: setbacks use up the plot, so no cells and no design',F.cells.length==0&&!ds(F).A&&!ds(F).B,F.cells.length+' cells, designs: none');
+    F=setup(rect(40,25),[0],{rw:12},{set:0,cap:0});const c0=F.cells.find(c=>c.y==.5),c1=F.cells.find(c=>c.y==15.5);
+    t('7. Sky plane (road 12 m): cell 0.5 m back = 25 m, 15.5 m back = 55 m',F.cells.every(c=>Math.abs(c.sky-2*(12+c.y))<1e-9)&&c0.h==25&&c1.h==55,`${c0.h} m and ${c1.h} m`);
+    F=setup(rect(20,20),[0],{rw:12},{set:0,cap:0});
+    t('8. Envelope volume integration (20 × 20 m, sloped roof = 17,600 m³)',Math.abs(F.vol-17600)<1e-6,F.vol+' m³ (exact for a linear slope)');
+    const[la,lo]=fromL(42.5,-31.2),[rx,ry]=toL(la,lo);
+    t('9. WGS84 ↔ local metre roundtrip',Math.hypot(rx-42.5,ry+31.2)<.05,`drift ${(Math.hypot(rx-42.5,ry+31.2)*1000).toFixed(3)} mm`);
+    setup(rect(40,25),[0]);const bow=valid([[0,0],[10,10],[10,0],[0,10]]);
+    t('10. Self-crossing bowtie is rejected',bow.startsWith('Plot edges cross'),bow);
+    F=setup(rect(20,5),[0]);
+    t('11. Zero-capacity plot: no design, and the panel says nothing fits',!ds(F).A&&advise(F,ds(F),null).includes('Nothing fits'),'design A: none');
+    F=setup(rect(40,25),[0],{rw:14});const a12=design(F,'A');
+    t('12. Area reconciliation: uses add up to GFA, footprint within plot, grid within 3%',!!a12&&Math.abs(a12.bands.reduce((s,b)=>s+b.gfa,0)-a12.gfa)<1e-6&&a12.fp<=F.inA&&Math.abs(F.inA-1000)/1000<.03,`${a12?a12.gfa:0} m² GFA, ${a12?a12.fp:0} m² footprint`);
+    F=setup(rect(40,25),[0],{rw:14,far:4});const c13=design(F,'C');
+    t('13. Stress-test violation detection: the full envelope fails when FAR is 4',!!c13&&c13.checks.some(k=>!k.ok&&!k.off),c13?c13.checks.filter(k=>!k.ok&&!k.off).map(k=>k.n).join(', '):'none');
+    const rnd=(a=>()=>{a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296})(20261208),sn=v=>Math.round(v*2)/2;
+    const br={},ex=[];let runs=0,designs=0;
+    for(let k=0;k<150;k++){let P;const m=k%4;
+      if(m==0){const n=5+Math.floor(rnd()*6);P=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=8+rnd()*52;P.push([sn(Math.cos(a)*r),sn(Math.sin(a)*r)])}}
+      else if(m==1)P=rect(sn(6+rnd()*110),sn(6+rnd()*110));
+      else if(m==2)P=[[0,0],[sn(20+rnd()*80),0],[sn(rnd()*60),sn(15+rnd()*70)]];
+      else P=rect(sn(2+rnd()*4),sn(40+rnd()*80));
+      if(sa(P)<0)P.reverse();
+      const o={rw:3+rnd()*37,far:.5+rnd()*14.5,type:rnd()<.5?'condo':'office',cap:20+rnd()*180,osr:rnd()*8,base:Math.floor(rnd()*5),cov:30+Math.floor(rnd()*15)*5,plate:15+Math.floor(rnd()*31),pod:rnd()<.5?0:1+Math.floor(rnd()*8),wall:rnd()<.5?'open':'solid',lowF:1+rnd()*5,lowS:rnd()*4,tallF:3+rnd()*6,tallS:3+rnd()*6};
+      F=setup(P,[Math.floor(rnd()*P.length)],o,{set:rnd()<.85?1:0,sky:rnd()<.85?1:0,cap:rnd()<.85?1:0,road:rnd()<.85?1:0,bonus:rnd()<.3?1:0});
+      if(valid(P))continue;runs++;F=field();const D=ds(F);
+      for(const id of['A','B','C']){const d=D[id];if(!d)continue;designs++;for(const e of inv(F,d,id)){br[e]=(br[e]||0)+1;if(ex.length<3)ex.push(`${e} in plot ${k} concept ${id}`)}}}
+    const nb=Object.values(br).reduce((a,b)=>a+b,0);
+    t(`14. Random fuzz: ${runs} plots, ${designs} designs, no FAR, containment, setback, height or area breach`,nb==0,nb?`${nb} breaches: ${JSON.stringify(br)}; e.g. ${ex.join('; ')}`:'0 breaches');
+    const EX=[['sliver 3 × 60 m',rect(3,60),{}],['huge 140 × 140 m',rect(140,140),{}],['FAR 0.1',rect(40,25),{far:.1}],['FAR 0',rect(40,25),{far:0}],['road 0.5 m',rect(40,25),{rw:.5}],['road 200 m',rect(40,25),{rw:200}],['height cap 0',rect(40,25),{cap:0}],['height cap 10 m',rect(40,25),{cap:10}],['floor height 5 m',rect(40,25),{f2f:5}],['tower 15 m, coverage 30%',rect(40,25),{plate:15,cov:30}],['8 podium floors',rect(40,25),{pod:8}],['no basements',rect(40,25),{base:0}],['setbacks 20 m',rect(40,25),{lowF:20,lowS:20,tallF:20,tallS:20}]];
+    const bad=[];for(const[nm,P,o]of EX){try{F=setup(P,[0],Object.assign({rw:14},o));const D=ds(F);for(const id of['A','B','C']){if(D[id]){const e=inv(F,D[id],id);if(e.length)bad.push(nm+': '+e.join('+'))}}}catch(e){bad.push(nm+': crashed, '+e.message)}}
+    t(`15. Extreme cases (${EX.length} conditions: slivers, 2 ha, FAR 0, road 0.5 or 200 m, cap 0, 20 m setbacks...)`,!bad.length,bad.length?bad.join('; '):'no crash, no breach');
+    setup(rect(40,25),[0],{},{set:0});const p1=prov();
+    t('16. Switching a rule off is flagged, not hidden',p1.some(x=>x.includes('switched off')),p1.join(' | ').replace(/<[^>]*>/g,'').slice(0,110));
+    setup(rect(40,25).map(q=>[q[0]+2000,q[1]+2000]),[0]);const p2=prov();
+    t('17. A plot outside the loaded map area is flagged',p2.some(x=>x.includes('outside the loaded map')),'plot 2 km from the site centre');
+    const rd=SITE.r.length?SITE.r[0].p[0]:[0,0];setup(rect(10,10).map(q=>[q[0]+rd[0]-5,q[1]+rd[1]-5]),[0]);const p3=prov();
+    t('18. A plot drawn on top of a road is flagged',!SITE.r.length||p3.some(x=>x.includes('overlaps a road')),SITE.r.length?'plot centred on a road':'no roads loaded');
+    setup(rect(40,25),[0],{far:-1,rw:-5,cap:-10,lowF:-5,lowS:-5,tallF:-5,tallS:-5,sky:-2,park:-50});let hostile='ok';try{const F2=field(),D2=ds(F2);for(const id of['A','B','C'])if(D2[id]){const e=inv(F2,D2[id],id);if(e.length)hostile=e.join('+')}}catch(e){hostile='crash: '+e.message}
+    t('19. Negative and nonsense values do not crash or leak through',hostile=='ok',hostile=='ok'?'negative FAR, road, cap, setbacks, sky, parking':hostile);
+    F=setup(rect(40,25),[0],{rw:14,far:10});S.fl=70;const forced=design(F,'A');
+    t('20. Forcing 70 floors is reported as a failure, not hidden',!!forced&&forced.checks.some(k=>!k.ok&&!k.off),forced?forced.checks.filter(k=>!k.ok&&!k.off).map(k=>k.n).join(', '):'none');
+  }catch(e){t('Test run crashed',false,e.message)}
+  Object.assign(S,bak);return out}
+const CTL=[['fl','Floors (building height)',0,70,1,v=>v?`${v} floors, ${(v*TY().f).toFixed(0)} m`:'auto: tallest that fits'],['pod','Podium floors',0,8,1,v=>v?v:'auto ('+TY().pod+')'],['plate','Tower / slab size',15,45,1,v=>v+' m'],['cov','Podium coverage',30,100,5,v=>v+'%'],['base','Basement levels',0,4,1,v=>v],['f2f','Floor-to-floor height',0,5,.1,v=>v?TY().f.toFixed(1)+' m':'auto ('+TYPES[S.type].f+' m)']];
+$('ctl').innerHTML=CTL.map(([k,l,a,b,st])=>`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between"><span>${l}</span><b id=cv_${k}></b></div><input type=range data-c=${k} min=${a} max=${b} step=${st} style="width:100%"></div>`).join('')+'<button onclick="Object.assign(S,{fl:0,pod:0,plate:30,cov:100,base:2,f2f:0,msg:\'\'});update()">Reset to auto</button>';
+$('ctl').oninput=e=>{const k=e.target.dataset.c;if(!k)return;S[k]=+e.target.value;S.msg='';update()};
+function syncCtl(){CTL.forEach(([k,l,a,b,st,f])=>{const i=document.querySelector('[data-c='+k+']');if(document.activeElement!==i)i.value=S[k];$('cv_'+k).textContent=f(S[k])})}
+const setOn=(k,v)=>{S.on[k]=v;const c=document.querySelector('#tog [data-k='+k+']');if(c)c.checked=!!v;update()};
+function autoFit(){const sv=S.fl;let ok=0;for(let f=70;f>=1;f--){S.fl=f;const d=design(field(),S.tab);if(d&&d.checks.every(k=>k.ok||k.off)){ok=f;break}}
+  S.fl=ok||sv;S.msg=ok?`Auto-fit: ${ok} floors is the most that passes every check.`:'No floor count passes every check. Change another control (coverage, basements, size) or a rule.';update()}
+function advise(F,D,d){const o=[],B=(l,js)=>`<button onclick="${js}">${l}</button>`,add=(r,c,b)=>o.push(`<div class=adv><b>${r}</b><br><span class=m>${c}</span><div>${b||''}</div></div>`);
+  if(S.msg)o.push(`<div class=adv><b>${S.msg}</b></div>`);
+  if(!F.cells.length){add('Nothing fits: the setbacks use up the whole plot.','The plot is too narrow for these setbacks. Merge it with a neighbouring lot, reshape it, or switch a rule off to see which one is binding.',[['set','setbacks'],['sky','sky plane'],['cap','height cap']].map(([k,l])=>B('Switch off '+l+' (what-if)',`setOn('${k}',0)`)).join(''));return '<h3>What now</h3>'+o.join('')}
+  if(S.on.road&&S.rw<10&&F.maxH<=23){let b=B('Treat road as 12 m (what-if)','S.rw=12;update()');const n=S.poly.length;
+    for(let i=0;i<n;i++){if(S.fr.has(i))continue;const a=S.poly[i],c=S.poly[(i+1)%n],r=nearRoad([(a[0]+c[0])/2,(a[1]+c[1])/2],1);if(r.d<45&&r.w>=10)b+=B(`Front edge ${i+1} instead (${Math.round(r.w)} m road)`,`S.fr=new Set([${i}]);S.rw=${Math.round(r.w)};update()`)}
+    add(`Rule: a building over 23 m needs a road of at least 10 m (MR 33, clause 2). Your frontage road is ${S.rw} m, so height is held to 23 m.`,'Check the real right-of-way width, front a wider road, or accept a mid-rise block.',b)}
+  if(d){const bad=d.checks.filter(k=>!k.ok&&!k.off).map(k=>k.n);
+    if(bad.includes('Floor area ratio'))add(`Rule: GFA cannot exceed FAR ${farE()} × plot area, which is ${(farE()*F.A).toFixed(0)} m².`,`This design has ${d.gfa} m². Reduce floors, or qualify for the FAR bonus.`,B('Auto-fit floors','autoFit()')+(S.on.bonus?'':B('Switch on FAR bonus (what-if)',"setOn('bonus',1)")));
+    if(bad.includes('Open space ratio'))add(`Rule: open space must be at least ${S.osr}% of GFA.`,`This design gives ${(d.osr*100).toFixed(1)}%. Cover less of the plot or build less floor area.`,B('Podium coverage 70%','S.cov=70;update()')+B('Auto-fit floors','autoFit()'));
+    if(bad.includes('Height cap')||bad.some(n=>n.startsWith('Sky plane')))add('Rule: height must stay under the cap and the sky plane.','Your floors are above what the envelope allows at some point.',B('Auto-fit floors','autoFit()'));
+    if(bad.some(n=>n.startsWith('Parking')))add('Rule: parking must fit inside the building.','Add basement levels or build less floor area.',B('Add a basement level','S.base=Math.min(4,S.base+1);update()')+B('Auto-fit floors','autoFit()'));
+    if(!bad.length)add('This design fits.','Push it as far as the rules allow.',B('Maximise floors','autoFit()'))}
+  return '<h3>What now</h3>'+o.join('')}
+/* ---------- orchestration ---------- */
+function update(){autoSb();syncCtl();renderLoc();const err=S.draw?'':valid(S.poly);let F=null,D=null;
+  if(!S.draw&&!err){F=field();D={A:design(F,'A'),B:design(F,'B'),C:design(F,'C')}}lastVol=F?F.vol:null;
+  panel(S.draw?'Drawing: click corners, double-click or press Enter to finish.':err,F,D);drawPlan();scene(err,F,D);
+  $('hint').textContent=S.draw?'Click to add corners. Double-click or Enter to finish. Esc cancels.':'Drag a corner to reshape. Click an edge to set or unset road frontage. Double-click an edge to add a corner. Right-click a corner to delete it. Scroll to zoom.'}
+/* ---------- shell: sections, theme, layout ---------- */
+$('bTest').onclick=()=>runT();
+$('typeSeg').onclick=e=>{const v=e.target.dataset.v;if(!v)return;$('type').value=v;$('type').onchange({target:$('type')});document.querySelectorAll('#typeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v==v))};
+$('bLive').onclick=async()=>{$('src').textContent='Fetching live OpenStreetMap data…';try{await loadSite(true);afterLoad()}catch(e){$('src').innerHTML='<span class=err>Live fetch failed: '+e.message+'</span>'}};
+splitDrag($('sp3'),e=>{const r=$('sB').getBoundingClientRect();$('sB').style.setProperty('--rw2',Math.min(640,Math.max(300,r.right-e.clientX))+'px')});
+function go(k){['sB','sA','sG'].forEach(i=>$(i).hidden=i!=k);document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s==k));$('btools').style.display=k=='sB'?'flex':'none';
+  if(k=='sB')requestAnimationFrame(()=>{size();drawPlan()});if(k=='sG')renderGuide()}
+document.querySelectorAll('#nav button,[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.s||b.dataset.go));
+function applyTheme(t){theme=t;document.documentElement.dataset.theme=t;try{localStorage.setItem('th',t)}catch(e){}$('bTh').textContent=t=='dark'?'☀ Light':'☾ Dark';
+  const T=TH();sc.background.set(T.sky);sc.fog.color.set(T.sky);gm.material.color.set(T.gd);plotM.material.color.set(T.pf);rebuildCtx();drawPlan();need=1}
+$('bTh').onclick=()=>applyTheme(theme=='dark'?'light':'dark');
+function lay(k){S.lay=k;document.querySelector('main').className=k=='plan'?'l-plan':k=='3d'?'l-3d':'';$('xP').textContent=k=='plan'?'⤡ Restore':'⤢ Enlarge';$('tX').textContent=k=='3d'?'⤡ Restore':'⤢ Enlarge';requestAnimationFrame(()=>{size();drawPlan()})}
+$('xP').onclick=()=>lay(S.lay=='plan'?'both':'plan');$('tX').onclick=()=>lay(S.lay=='3d'?'both':'3d');
+$('bPan').onclick=()=>{$('sB').classList.toggle('noasd');requestAnimationFrame(()=>{size();drawPlan()})};
+$('bFs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+function splitDrag(el,fn){let on=0;el.onpointerdown=e=>{on=1;el.setPointerCapture(e.pointerId);e.preventDefault()};el.onpointermove=e=>{if(on)fn(e)};el.onpointerup=()=>{on=0}}
+splitDrag($('sp1'),e=>{const r=$('sB').getBoundingClientRect();$('sB').style.setProperty('--aw',Math.min(620,Math.max(240,e.clientX-r.left))+'px')});
+splitDrag($('sp2'),e=>{const m=document.querySelector('main'),r=m.getBoundingClientRect();m.style.setProperty('--pl',Math.min(80,Math.max(15,(e.clientX-r.left)/r.width*100))+'%')});
+new ResizeObserver(()=>drawPlan()).observe($('planw'));
+/* ---------- rule book ---------- */
+const GL=[['Programme (use mix)','What each band of floors is used for: retail, parking and amenity, homes or offices, roof plant. Shown as colours in the stack and in the 3D view.'],['Sky deck','A shared roof terrace, usually beside the plant equipment.'],['Plot (site)','The piece of land you own. Its area in m² is the base for most rules.'],['Frontage (road edge)','The plot edge that faces a public road. Click an edge on the map to set it.'],['ROW (right of way)','The full legal width of the road corridor, not just the tarmac.'],['GFA (gross floor area)','The sum of the floor area of every storey, measured to the outside of the walls.'],['NSA (net sellable area)','The part of GFA you can sell or let, after stairs, lifts, corridors and walls. The tool uses 78% for condos and 82% for offices.'],['Podium','The low, wide base of a building, often shops and parking, under a tower.'],['Tower','The tall, narrower part that rises from the podium.'],['Envelope','The 3D volume the rules allow a building to fill. Nothing may stick out of it.'],['Footprint','The ground area the building covers.'],['Floor-to-floor height','Height from one floor to the next, in metres. 3.1 m for condos, 3.9 m for offices.'],['Basement level','An underground floor, mostly parking. It counts towards parking space.'],['VERIFIED / ASSUMPTION','VERIFIED means the value was found in a source. ASSUMPTION means it is a placeholder you must confirm.']];
+const RB=[
+{t:'Maximum FAR (floor area ratio)',st:'V',sel:'#rules [data-k=far]',plain:'FAR is total floor area divided by plot area. On a 1,000 m² plot, FAR 10 allows 10,000 m² of floor in total, spread over any number of floors. It limits how much you can build, not how tall.',why:'It caps density so roads, utilities and transit are not overwhelmed.',how:'Max GFA = FAR × plot area. A design adds up every floor of every 1 m cell. The FAR check passes when that sum is at most the maximum.',now:A=>`FAR ${farE()} on ${A.toFixed(0)} m² allows ${(farE()*A).toFixed(0)} m² of floor.`,eff:'Raise it and bulkier or taller designs pass. Lower it and floors must drop. Auto-fit floors finds the most floors that still pass.',src:'Zone พ.5 is 10:1 in the 2013 Bangkok Comprehensive Plan. That this plot sits in พ.5 is an assumption: confirm on BMA CityPlan.'},
+{t:'FAR bonus (when switched on)',st:'A',sel:'#tog [data-k=bonus]',plain:'Some schemes let you build above the base FAR in return for something public, such as open space or a green-building standard. Here, the FAR bonus switch adds a fixed extra amount to the maximum FAR.',why:'It is an incentive: the city gets a public benefit, the developer gets more floor area.',how:'Off: FAR is the base value. On: FAR is the base plus the bonus value (default 2.0, which is 20% of FAR 10). Max GFA, the checklist and auto-fit all use the sum.',now:A=>S.on.bonus?`On: ${S.far} + ${S.bonus} = ${farE()}, so ${(farE()*A).toFixed(0)} m² of floor.`:`Off. Switching on would raise the limit to ${(S.far+S.bonus)} and allow ${((S.far+S.bonus)*A).toFixed(0)} m².`,eff:'Use it as a what-if: how much more could I build if I qualify? It does not check whether you qualify.',src:'The 2.0 is a placeholder: press reports describe a bonus of up to 20% of FAR in the CBD for projects that give the public a through-route. Whether it applies to this plot, and its conditions, are unconfirmed.'},
+{t:'Open space ratio (OSR)',st:'A',sel:'#rules [data-k=osr]',plain:'Open space ratio is open ground divided by total floor area. 3% means 3 m² of open space for every 100 m² of floor. More floors need more open space.',why:'So big buildings leave light, air and breathing room at street level.',how:'OSR = (plot area − ground footprint) ÷ GFA. The check fails when it is below the minimum.',now:()=>`Minimum ${S.osr}% of floor area.`,eff:'Cover less of the plot (podium coverage) or build fewer floors to raise it.',src:'Value is an assumption. Confirm in the plan schedule for the zone.'},
+{t:'Setbacks',st:'A',sel:'#rules [data-k=lowF]',plain:'A setback is the distance a building must stay back from a plot edge. The edge facing the road is the front; the others are side and rear.',why:'Fire access, daylight, privacy and room for the street.',how:'Every 1 m cell is tested against every edge, and cells too close are removed. Two height bands apply: up to 23 m, and above 23 m with bigger setbacks.',now:()=>`Up to 23 m: front ${S.lowF} m, sides ${S.lowS} m. Above 23 m: front ${S.tallF} m, sides ${S.tallS} m.`,eff:'Bigger setbacks shrink the footprint and the envelope. Switching the Setbacks rule off shows how much space they take.',src:'Front setback follows road width (2, 3 or 6 m). Values carried from the earlier version; confirm in MR 33 / MR 55.'},
+{t:'Side walls: openings or solid',st:'A',sel:'#wall',plain:'A wall with windows or balconies facing the boundary needs a bigger setback than a solid blank wall.',why:'Privacy, light and fire spread between neighbours.',how:'With openings: 3 m (up to 23 m) and 6 m (above). Solid wall: 0.5 m and 3 m. Offices keep a 3 m minimum.',now:()=>`Mode: ${S.wall=='open'?'with openings':'solid wall'}.`,eff:'Solid walls free more footprint but give up windows on those sides.',src:'Values are assumptions; confirm.'},
+{t:'Sky plane (2:1 road rule)',st:'A',sel:'#rules [data-k=sky]',plain:'A building cannot be taller than twice the distance from the far side of the street. Step back from the road and you may go higher.',why:'It keeps daylight reaching narrow streets.',how:'For each cell: maximum height = k × (road width + distance from the road edge), with k = 2.',now:()=>`k = ${S.sky}, road ${S.rw} m: a cell 10 m back may reach ${(S.sky*(S.rw+10)).toFixed(0)} m.`,eff:'A wider road or deeper plot gives more height. This slope is why the envelope rises toward the back of the plot.',src:'Ministerial Regulation 55 (B.E. 2543); the clause is to be confirmed.'},
+{t:'Height cap',st:'A',sel:'#rules [data-k=cap]',plain:'A flat maximum height in metres, on top of every other rule.',why:'Airports, heritage views or local limits can cap height whatever the plot size.',how:'Every cell is limited to the cap. No zone cap was found for this area, so 150 m is a placeholder.',now:()=>`Cap ${S.cap} m ${S.on.cap?'(applied)':'(rule switched off)'}.`,eff:'Lower it to test a local limit. The envelope top is flattened at the cap.',src:'Placeholder. Set your own limit if one applies.'},
+{t:'The 23 m high-rise line',st:'A',sel:'#rules [data-k=tallF]',plain:'Buildings from about 23 m up are treated as high-rise and face stricter rules, such as larger setbacks.',why:'Tall buildings need more fire access and cause more shadow and wind effects.',how:'Each cell has two height bands. Below 23 m the smaller setbacks apply. A tower above 23 m must also clear the larger ones.',now:()=>`Tower setbacks: front ${S.tallF} m, sides ${S.tallS} m.`,eff:'Larger tower setbacks narrow where a tower can stand.',src:'Commonly cited high-rise threshold under the Building Control Act. Confirm the clause.'},
+{t:'10 m road rule',st:'V',sel:'#tog [data-k=road]',plain:'A tall building needs a road at least 10 m wide in front of it.',why:'Fire engines and crowds need room to reach a tall building.',how:'If the road is under 10 m, every height is held to 23 m and the checklist fails for anything taller.',now:()=>`Road ${S.rw} m: ${S.rw>=10?'towers allowed':'height held to 23 m'}.`,eff:'Front a wider road to unlock height. The What now panel suggests wider edges nearby.',src:'Ministerial Regulation 33 (B.E. 2535), clause 2, cited in Bangkok court rulings.'},
+{t:'Road width (right of way)',st:'A',sel:'#rules [data-k=rw]',plain:'Road width means the legal right of way, kerb to kerb plus footpaths, not just the tarmac. The tool pre-fills it from the OpenStreetMap tarmac width, which is usually smaller.',why:'Three rules use it: the 10 m rule, the sky plane and the front setback.',how:'Type your surveyed figure. Changing it updates all three rules at once.',now:()=>`${S.rw} m.`,eff:'A wider road allows towers, a higher sky plane and a bigger front setback.',src:'OSM width is an estimate. Use the surveyed right of way.'},
+{t:'Parking',st:'A',sel:'#rules [data-k=park]',plain:'Every building must provide car stalls in proportion to its floor area.',why:'It keeps cars off the street.',how:'Stalls = GFA ÷ m² per stall. Each stall counts as 30 m² with aisles. They must fit in the podium floors plus the basement levels you choose.',now:()=>`1 stall per ${S.park} m² of GFA; ${S.base} basement levels.`,eff:'Add basement levels or build fewer floors to pass.',src:'The 120 m² per stall figure is an assumption. Confirm in the BMA schedule.'},
+{t:'Building type',st:'A',sel:'#typeSeg',plain:'Condominium or office changes floor height, how much of each floor is sellable, and the unit size.',why:'The two types use space differently.',how:'Condo: 3.1 m floors, 78% sellable, 58 m² units, 4 podium floors. Office: 3.9 m, 82%, 250 m² suites, 5 podium floors.',now:()=>`${S.type=='condo'?'Condominium':'Office'}.`,eff:'Offices need taller floors, so fewer storeys fit under the same height.',src:'Typical planning figures, not regulations.'},
+{t:'Your design choices',st:'D',sel:'#ctl',plain:'Floors, podium floors, tower size, podium coverage, basements and floor-to-floor height are your decisions. The rules only judge them.',why:'The same plot can hold many buildings; the checklist tells you which ones are legal.',how:'The sliders change the design. Leave floors on auto for the tallest design that fits.',now:()=>S.fl?`${S.fl} floors chosen.`:'Floors on auto.',eff:'Push a slider past a limit and a check fails, which shows you which rule you hit.',src:'Not a regulation.'},
+{t:'Which version of the plan',st:'V',plain:'The 2013 Bangkok plan is in force. The fourth revision is in its 90-day public notice (from August 2026) and is expected to take effect around mid-2027, so this tool uses the 2013 plan.',why:'Rules change between revisions.',how:'All values here follow the 2013 plan.',now:()=>'2013 plan.',eff:'If the revision is enacted, the zone values will need updating.',src:'Thai press reports on the 4th revision draft.'}];
+const LBL={V:'VERIFIED',A:'ASSUMPTION',D:'YOUR CHOICE'};
+function tryIt(i){go('sB');lay('both');$('sB').classList.remove('noasd');setTimeout(()=>{const e=document.querySelector(RB[i].sel);if(!e)return;e.scrollIntoView({block:'center'});const t=e.closest('label')||e.closest('.rr')||e;t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),2500)},120)}
+function renderGuide(){const A=S.poly.length>2?Math.abs(sa(S.poly)):0,q=($('gq').value||'').toLowerCase(),has=x=>JSON.stringify(x).toLowerCase().includes(q);
+  const rb=RB.map((r,i)=>has(r)?`<div class=gc><div class=ch><h3>${r.t}</h3><span class="st ${r.st}">${LBL[r.st]}</span></div><p>${r.plain}</p><p><b>Why it exists.</b> ${r.why}</p><p><b>How this tool applies it.</b> ${r.how}</p><p class=now><b>Right now:</b> ${r.now(A)}</p><p><b>If you change it.</b> ${r.eff}</p><p class=m>Source: ${r.src}</p>${r.sel?`<button onclick="tryIt(${i})">Try it live →</button>`:''}</div>`:'').join('');
+  const gl=GL.filter(has).map(([t,d])=>`<div class=gc style="margin:6px 0"><b>${t}.</b> ${d}</div>`).join('');
+  $('gb').innerHTML=((gl?'<h3>Words you will meet</h3><div class=g2>'+gl+'</div>':'')+(rb?'<h3>Every rule the tool applies</h3>'+rb:'')+(q?'':`<h3>How the tool decides</h3><div class=gc><p>It lays a 1 m grid over the plot. Each cell gets a maximum height from the setbacks, the sky plane and the height cap. Designs are built only from allowed cells, then the checklist compares their floor area, open space, height and parking to the rules.</p><p class=m>The edges are stepped at 1 m. Grid area is checked against the true plot area, with a 3% tolerance.</p></div><h3>Not modelled</h3><div class=gc><p>GFA exemptions (cores, parking, balconies), fire and lift requirements, environmental impact thresholds, airport or heritage height limits, neighbours' rights and the rules of other zones. Check these with an architect or the Bangkok Metropolitan Administration before any purchase.</p></div>`))||'<p class=m>Nothing matches.</p>'}
+$('gq').oninput=renderGuide;
+function afterLoad(){
+  if(SITE.b.length||SITE.r.length){const est=SITE.b.filter(b=>b.est).length;$('src').textContent=`${SITE.src||'site.json'}${SITE.at?' · '+SITE.at:''} · ${SITE.b.length} buildings (${est} with estimated height), ${SITE.r.length} roads`}
+  syncRules();defaultPlot();const c=cent(S.poly);V.x=c[0];V.y=c[1];rebuildCtx();size();update();focus()}
+$('bLoad').onclick=()=>$('fLoad').click();
+async function loadFile(f){try{ingest(JSON.parse(await f.text()),'file '+f.name);afterLoad()}catch(e){$('src').innerHTML='<span class=err>Could not read '+f.name+': '+e.message+'</span>'}}
+$('fLoad').onchange=e=>e.target.files[0]&&loadFile(e.target.files[0]);
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();e.dataTransfer.files[0]&&loadFile(e.dataTransfer.files[0])});
+applyTheme(theme);go('sB');
+(async()=>{try{$('src').textContent='Loading site data…';await loadSite()}catch(e){SITE={b:[],r:[],g:[]};
+  $('src').innerHTML=`<span class=err>Site data failed to load. ${e.message}</span> Get the data another way: `+
+    ['overpass.kumi.systems/api/interpreter','overpass.private.coffee/api/interpreter','maps.mail.ru/osm/tools/overpass/api/interpreter','overpass-api.de/api/interpreter'].map(u=>`<a href="https://${u}?data=${encodeURIComponent(OQ())}" target=_blank>${u.split('/')[0]}</a>`).join(', ')+
+    `, or <a href="https://overpass-turbo.eu/?Q=${encodeURIComponent(OQ())}&R" target=_blank>Overpass Turbo</a> (Export, then download as GeoJSON). Then use "Load data file" or drop the file on this page.`}
+  afterLoad()})();
+</script></body></html>

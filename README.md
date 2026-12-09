@@ -64,3 +64,4 @@ Tests tab, "Run tests": 20 in-page tests. They cover area maths, setbacks on rec
 - GFA exemptions (cores, parking, balconies) are not modelled.
 - One zone only.
 - The 3D view has not been profiled across browsers and devices.
+"# bkk3d" 
