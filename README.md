@@ -2,7 +2,7 @@
 
 Pick a plot, the road it faces and a building type. The tool shows the planning rules that apply, the 3D space a building may fill, and three massing options with pass/fail checklists, on real OpenStreetMap buildings and roads around BTS Phrom Phong, Bangkok.
 
-**Live:** [PASTE LIVE URL]
+**Live:** https://bkk3d.vercel.app/
 
 ## What it does
 
@@ -17,9 +17,9 @@ Pick a plot, the road it faces and a building type. The tool shows the planning 
 
 ## Files
 
-    index.html   the whole tool (HTML, CSS, JavaScript; three.js loaded from a CDN)
-    site.json    saved OpenStreetMap snapshot: 112 buildings, 88 roads, 1 park, within 300 m of BTS Phrom Phong
-    README.md    this file
+    Gerneral Machine.html    the whole tool (HTML, CSS, JavaScript; three.js loaded from a CDN)
+    site.json                saved OpenStreetMap snapshot: 112 buildings, 88 roads, 1 park, within 300 m of BTS Phrom Phong
+    README.md                this file
 
 ## Run it
 
@@ -27,7 +27,7 @@ It is one static page with no build step. Serve the folder and open it:
 
     python3 -m http.server 8000     # then open http://localhost:8000
 
-Opening `index.html` straight from disk can block loading `site.json`.
+Opening `General Machine.html` straight from disk can block loading `site.json`.
 
 ## Deploy
 
