@@ -1,20 +1,20 @@
-# BKK-3D — Bangkok Urban Feasibility & 3D Massing Engine
+# BKK-3D: Bangkok Urban Feasibility & 3D Massing Engine
 
 **Submission for Founding Team Engineer, Generalist · General Machines / Silicon Bricks**
 
 ## 1. Live Link
 
-* **Live Application URL:** `https://bkk3d.vercel.app/`
+* **Live Application URL:** https://bkk3d.vercel.app/
 
 * **Access Verification:** Verified viewable in an Incognito/signed-out browser window with zero authentication required (loads `site.json` automatically with multi-endpoint Overpass API fallback).
 
 ## 2. Repo
 
-* **GitHub:** https://github.com/Hemanth0508 .
+* **GitHub:** https://github.com/Hemanth0508/bkk3d/.
 
 * **Included Artifacts:**
 
-  * `index.html` (complete zero-build single-file application: Three.js WebGL scene, synchronized 2D HTML5 Canvas CAD map, 1 m cellular zoning engine, interactive rule controls, plain-English Rule Book, and 20-test verification suite)
+  * `General Machine.html` (complete zero-build single-file application: Three.js WebGL scene, synchronized 2D HTML5 Canvas CAD map, 1 m cellular zoning engine, interactive rule controls, plain-English Rule Book, and 20-test verification suite)
 
   * `site.json` (real OpenStreetMap snapshot of buildings, roads, and parks within 300 m of BTS Phrom Phong at `13.7306°N, 100.5698°E`, including height provenance flags)
 
@@ -22,7 +22,7 @@
 
 ### 1. What you understood
 
-A real estate developer in Bangkok needs an instant, honest answer before hiring an architect: *given an arbitrary parcel boundary, its fronting road(s), and a target building type, how large and how tall can we legally build, and what viable massing options fit?* In Bangkok, these limits come from the **2013 Bangkok Comprehensive Plan (B.E. 2556)**—currently still in force while the 4th Revision undergoes public notice ahead of an expected mid-2027 enactment—and **Ministerial Regulations No. 33 (B.E. 2535) & No. 55 (B.E. 2543)** (low-rise vs. `> 23 m` high-rise setback bands, the `≥ 10 m` road width requirement for buildings `> 23 m`, and the **2:1 road-width sky plane**). Because real parcels can be irregular, trapezoidal, L-shaped, or corner lots—and because open data has gaps—the tool had to evaluate arbitrary polygons live on a real Bangkok map, explicitly separate **VERIFIED** statutory facts from editable **ASSUMPTIONS**, and explain failures with actionable fixes.
+A real estate developer in Bangkok needs an instant, honest answer before hiring an architect: *given an arbitrary parcel boundary, its fronting road(s), and a target building type, how large and how tall can we legally build, and what viable massing options fit?* In Bangkok, these limits come from the **2013 Bangkok Comprehensive Plan (B.E. 2556)** (currently still in force while the 4th Revision undergoes public notice ahead of an expected mid-2027 enactment) and **Ministerial Regulations No. 33 (B.E. 2535) & No. 55 (B.E. 2543)** (low-rise vs. `> 23 m` high-rise setback bands, the `≥ 10 m` road width requirement for buildings `> 23 m`, and the **2:1 road-width sky plane**). Because real parcels can be irregular, trapezoidal, L-shaped, or corner lots, and because open data has gaps, the tool had to evaluate arbitrary polygons live on a real Bangkok map, explicitly separate **VERIFIED** statutory facts from editable **ASSUMPTIONS**, and explain failures with actionable fixes.
 
 ### 2. What you did, and why
 
@@ -72,7 +72,7 @@ A real estate developer in Bangkok needs an instant, honest answer before hiring
 
 1. **Unverified Rules Presented as Hard Facts:** Early iterations treated every Bangkok zoning number (setbacks, OSR, height cap, parking ratio, and bonus FAR) as fixed statutory truth. Reviewing the actual Bangkok Comprehensive Plan B.E. 2556 and MR 33 / MR 55 showed that only Zone `พ.5` (`FAR 10:1`) and the `≥ 10 m` road requirement for buildings `> 23 m` (MR 33 Clause 2) were verified against primary citations, while specific setback tiers, OSR percentages, and the 20% CBD FAR bonus require site-specific confirmation. I redesigned the rule engine to tag every rule `VERIFIED` or `ASSUMPTION`, made every assumption editable, and added the **Provisional result** banner whenever assumptions or overrides are active.
 
-2. **Concave L-Plot & Corner Frontage Edge Cases:** Initial polygon offsetting clipped only convex boundaries and assumed a single south-facing road edge, which corrupted concave L-plots and prevented corner-lot testing. Switching to a 1 m cellular distance field (`dSeg` across `S.fr` road edges) with a 20-test suite—including a 150-plot randomized fuzz test (`Test #14`) and notch-rejection check (`Test #5`)—eliminated boundary breaches completely.
+2. **Concave L-Plot & Corner Frontage Edge Cases:** Initial polygon offsetting clipped only convex boundaries and assumed a single south-facing road edge, which corrupted concave L-plots and prevented corner-lot testing. Switching to a 1 m cellular distance field (`dSeg` across `S.fr` road edges) with a 20-test suite, including a 150-plot randomized fuzz test (`Test #14`) and notch-rejection check (`Test #5`), eliminated boundary breaches completely.
 
 3. **Silent Over-Height Overrides & Dead-End Failures:** When users dragged floor counts past legal limits or shrank plots until setbacks collapsed the footprint, early builds either silently clamped values or showed an empty screen. I updated `design()` to honor forced floor counts so violations surface honestly in the checklist (`Test #20`), and built the **What Now** advisor (`advise()`) to diagnose the exact binding rule and offer one-click remedies.
 
@@ -92,7 +92,7 @@ The working sessions were not published as public share links, so there are no t
 
 5. **How you get up to speed on a codebase or domain you've never seen:** First map the system boundaries and identify the critical user outcome. Then inspect the existing code, data contracts, and real inputs before changing anything. I separate confirmed domain rules from assumptions, build a small end-to-end path, and add tests around normal cases, boundary conditions, and failure paths. I keep uncertain decisions configurable until they can be verified.
 
-6. **Experience with 3D, vision, diffusion, local or open-source models:** `[e.g., Three.js / WebGL procedural geometry and 2D/3D CAD projections, geospatial GeoJSON/OSM pipelines, and running local open-weight LLMs and vision/diffusion workflows via Ollama / ComfyUI / PyTorch — customize with your specific projects.]`
+6. **Experience with 3D, vision, diffusion, local or open-source models:** `[e.g., Three.js / WebGL procedural geometry and 2D/3D CAD projections, geospatial GeoJSON/OSM pipelines, and running local open-weight LLMs and vision/diffusion workflows via Ollama / ComfyUI / PyTorch, customize with your specific projects.]`
 
 ## 6. Your Best Project
 
@@ -113,8 +113,8 @@ The working sessions were not published as public share links, so there are no t
 * **Portfolio / Personal Site:** No separate portfolio site.
 
 * **Other Projects:**
-  * [Freshdesk MCP Connector — deployed](https://freshdesk-mcp-connector-chi.vercel.app/) — MCP tools for listing, retrieving, and searching Freshdesk tickets and contacts, with automated and live-style tests.
-  * [Composio AI Production Ops — repository](https://github.com/Hemanth0508/composio_ai_production_ops) · [deployed case study](https://composio-ai-production-ops.vercel.app/) — evidence and validation workflow over 100 app records, 272 evidence items, and 21 human-review flags.
-  * [Agent Governance](https://github.com/Hemanth0508/agent_governance) — FastAPI-based demonstrations of constraint persistence, governance decisions, and audit behavior.
-  * [LLM Sentinel](https://github.com/Hemanth0508/LLM_Sentinel) — Go CLI for inspecting LLM API usage logs and identifying policy violations.
-  * [Bionic Flow Radiology Report Validator — deployed](https://bionic-flow-radiology-report-valida-ashen.vercel.app/) — validation workflow for laterality, negation, measurements, source attribution, and sign-off state.
+  * [Freshdesk MCP Connector (deployed)](https://freshdesk-mcp-connector-chi.vercel.app/): MCP tools for listing, retrieving, and searching Freshdesk tickets and contacts, with automated and live-style tests.
+  * [Composio AI Production Ops (repository)](https://github.com/Hemanth0508/composio_ai_production_ops) · [deployed case study](https://composio-ai-production-ops.vercel.app/): evidence and validation workflow over 100 app records, 272 evidence items, and 21 human-review flags.
+  * [Agent Governance](https://github.com/Hemanth0508/agent_governance): FastAPI-based demonstrations of constraint persistence, governance decisions, and audit behavior.
+  * [LLM Sentinel](https://github.com/Hemanth0508/LLM_Sentinel): Go CLI for inspecting LLM API usage logs and identifying policy violations.
+  * [Bionic Flow Radiology Report Validator (deployed)](https://bionic-flow-radiology-report-valida-ashen.vercel.app/): validation workflow for laterality, negation, measurements, source attribution, and sign-off state.
